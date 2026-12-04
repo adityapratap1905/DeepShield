@@ -35,6 +35,8 @@ function userFromApi(value: unknown): UserProfile {
     name: String(user.name || 'DeepShield user'),
     email: String(user.email || ''),
     createdAt: typeof user.created_at === 'string' ? user.created_at : undefined,
+    bio: typeof user.bio === 'string' ? user.bio : '',
+    avatarUrl: typeof user.avatar_url === 'string' ? user.avatar_url : undefined,
   };
 }
 
@@ -115,7 +117,7 @@ export default function App() {
   }
 
   if (currentView === 'dashboard' && currentUser) {
-    return <DashboardLayout key={currentUser.id} user={currentUser} onLogout={handleLogout} />;
+    return <DashboardLayout key={currentUser.id} user={currentUser} onUserUpdate={setCurrentUser} onLogout={handleLogout} />;
   }
 
   return <LandingPage currentUser={currentUser} onNavigateView={setCurrentView} />;

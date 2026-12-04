@@ -18,10 +18,13 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from .architecture import build_model
 from .face_preprocessing import (
     DEFAULT_DETECTION_THRESHOLD,
+    FACE_CONTEXT_RATIO,
+    MAX_DETECTION_SIDE,
     create_face_detector,
     detect_face_crops,
 )
 from .ffpp_data import read_sampled_frames
+from .decision_bands import load_compatible_band
 
 IMAGE_MEAN = (0.485, 0.456, 0.406)
 IMAGE_STD = (0.229, 0.224, 0.225)
@@ -58,6 +61,9 @@ class ImagePrediction:
     faces_detected: int
     faces_analyzed: int
     preprocessing_mode: str
+    face_aggregation: str
+    assessment: str
+    assessment_method: str
 
 
 @dataclass(frozen=True)
@@ -70,6 +76,8 @@ class VideoPrediction:
     no_face_frames: int
     threshold: float
     aggregation_method: str
+    assessment: str
+    assessment_method: str
 
 
 def aggregate_frame_probabilities(
@@ -109,6 +117,7 @@ class DeepfakeImageClassifier:
         face_detector_path: Path,
         *,
         detection_threshold: float | None = None,
+        assessment_config_path: Path | None = None,
     ) -> None:
         if not checkpoint_path.is_file():
             raise ModelNotReady(f"Trained image checkpoint is missing: {checkpoint_path}")
@@ -164,6 +173,30 @@ class DeepfakeImageClassifier:
         except Exception as exc:
             raise ModelNotReady("TorchVision preprocessing or YuNet face detection could not be loaded.") from exc
         self.detection_threshold = float(detection_threshold)
+        self.assessment_config_path = assessment_config_path or (
+            Path(__file__).resolve().parents[2] / "config" / "deepfake_decision_bands.json"
+        )
+        try:
+            detector_hash = hashlib.sha256(face_detector_path.read_bytes()).hexdigest()
+        except OSError:
+            detector_hash = "unavailable"
+        self.image_assessment_band = load_compatible_band(
+            self.assessment_config_path,
+            "image",
+            {
+                "image_checkpoint_sha256": self.checkpoint_sha256,
+                "face_detector_sha256": detector_hash,
+                "face_aggregation": "largest",
+                "face_context_ratio": FACE_CONTEXT_RATIO,
+                "maximum_detection_side": MAX_DETECTION_SIDE,
+                "padded_rgb_value": 127,
+                "preprocessing_mode": self.preprocessing_mode,
+                "preprocessing_resolution": self.preprocessing_resolution,
+                "input_size": self.input_size,
+                "threshold": self.threshold,
+                "face_detection_threshold": self.detection_threshold,
+            },
+        )
         self._lock = threading.RLock()
 
     def _probability_batch(self, rgb_images: list[np.ndarray]) -> list[float]:
@@ -181,12 +214,19 @@ class DeepfakeImageClassifier:
         return probabilities
 
     def predict_rgb(self, rgb_image: np.ndarray) -> ImagePrediction:
-        return self.predict_rgb_batch([rgb_image])[0]
+        return self.predict_rgb_batch([rgb_image], face_aggregation="largest")[0]
 
-    def predict_rgb_batch(self, rgb_images: list[np.ndarray]) -> list[ImagePrediction]:
-        """Classify a small frame batch with face predictions averaged per frame."""
+    def predict_rgb_batch(
+        self,
+        rgb_images: list[np.ndarray],
+        *,
+        face_aggregation: str = "mean",
+    ) -> list[ImagePrediction]:
+        """Classify images with explicit face aggregation; legacy video defaults to mean."""
         if not rgb_images:
             raise InvalidMedia("At least one RGB image is required.")
+        if face_aggregation not in {"mean", "largest"}:
+            raise ValueError("Face aggregation must be 'mean' or 'largest'.")
         for rgb_image in rgb_images:
             if rgb_image.ndim != 3 or rgb_image.shape[2] != 3 or rgb_image.size == 0:
                 raise InvalidMedia("An image has no decodable RGB pixels.")
@@ -207,8 +247,9 @@ class DeepfakeImageClassifier:
             for index, (rgb_image, faces) in enumerate(zip(rgb_images, face_detections)):
                 if self.preprocessing_mode == "face_crop" and faces:
                     preprocessing_modes.append("face_crop")
-                    faces_analyzed[index] = len(faces)
-                    selected_crops = [crop for crop, _ in faces]
+                    selected_faces = faces[:1] if face_aggregation == "largest" else faces
+                    faces_analyzed[index] = len(selected_faces)
+                    selected_crops = [crop for crop, _ in selected_faces]
                 else:
                     preprocessing_modes.append(
                         "full_frame_fallback_no_face"
@@ -230,6 +271,11 @@ class DeepfakeImageClassifier:
             predictions: list[ImagePrediction] = []
             for index, probabilities in enumerate(per_frame):
                 fake_probability = float(np.mean(probabilities))
+                assessment = (
+                    self.image_assessment_band.classify(fake_probability)
+                    if self.image_assessment_band is not None
+                    else "unavailable"
+                )
                 predictions.append(
                     ImagePrediction(
                         media_type="image",
@@ -240,6 +286,13 @@ class DeepfakeImageClassifier:
                         faces_detected=len(face_detections[index]),
                         faces_analyzed=faces_analyzed[index],
                         preprocessing_mode=preprocessing_modes[index],
+                        face_aggregation=face_aggregation,
+                        assessment=assessment,
+                        assessment_method=(
+                            self.image_assessment_band.method
+                            if self.image_assessment_band is not None
+                            else "unavailable"
+                        ),
                     )
                 )
             return predictions
@@ -294,6 +347,27 @@ class DeepfakeVideoAnalyzer:
         self.aggregation_method = method
         self.threshold = threshold
         self.config_path = config_path
+        try:
+            video_config_hash = hashlib.sha256(config_path.read_bytes()).hexdigest()
+        except OSError:
+            video_config_hash = "unavailable"
+        self.assessment_band = load_compatible_band(
+            image_classifier.assessment_config_path,
+            "video",
+            {
+                "image_checkpoint_sha256": image_classifier.checkpoint_sha256,
+                "video_config_sha256": video_config_hash,
+                "face_aggregation": "mean",
+                "face_context_ratio": FACE_CONTEXT_RATIO,
+                "maximum_detection_side": MAX_DETECTION_SIDE,
+                "padded_rgb_value": 127,
+                "aggregation_method": self.aggregation_method,
+                "sampling_fps": self.sampling_fps,
+                "frames_per_video": self.frames_per_video,
+                "maximum_frames": self.maximum_frames,
+                "minimum_frames": self.minimum_frames,
+            },
+        )
 
     def predict_video(self, video_path: Path) -> VideoPrediction:
         try:
@@ -310,7 +384,9 @@ class DeepfakeVideoAnalyzer:
                 f"The video has only {len(frames)} usable sampled frames; at least {self.minimum_frames} are required."
             )
 
-        frame_predictions = self.image_classifier.predict_rgb_batch([rgb for _, _, rgb in frames])
+        frame_predictions = self.image_classifier.predict_rgb_batch(
+            [rgb for _, _, rgb in frames], face_aggregation="mean"
+        )
         probabilities = [item.fake_probability for item in frame_predictions]
         no_face_frames = sum(item.faces_detected == 0 for item in frame_predictions)
         fake_probability = aggregate_frame_probabilities(
@@ -320,6 +396,11 @@ class DeepfakeVideoAnalyzer:
             top_k_fraction=self.top_k_fraction,
         )
         prediction = "FAKE" if fake_probability >= self.threshold else "REAL"
+        assessment = (
+            self.assessment_band.classify(fake_probability)
+            if self.assessment_band is not None
+            else "unavailable"
+        )
         return VideoPrediction(
             media_type="video",
             prediction=prediction,
@@ -329,4 +410,8 @@ class DeepfakeVideoAnalyzer:
             no_face_frames=no_face_frames,
             threshold=self.threshold,
             aggregation_method=self.aggregation_method,
+            assessment=assessment,
+            assessment_method=(
+                self.assessment_band.method if self.assessment_band is not None else "unavailable"
+            ),
         )

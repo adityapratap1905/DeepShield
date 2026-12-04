@@ -1,0 +1,214 @@
+- generic [active] [ref=f15e1]:
+  - region "We value your privacy" [ref=f15e2]:
+    - generic [ref=f15e4]:
+      - heading "We value your privacy" [level=2] [ref=f15e5]
+      - generic [ref=f15e6]:
+        - paragraph [ref=f15e8]: We use cookies to enhance your browsing experience, serve personalised ads or content, and analyse our traffic. By clicking "Accept All", you consent to our use of cookies.
+        - generic [ref=f15e9]:
+          - button "Customize" [ref=f15e10] [cursor=pointer]
+          - button "Reject all" [ref=f15e11] [cursor=pointer]
+          - button "Accept all" [ref=f15e12] [cursor=pointer]
+  - banner [ref=f15e13]:
+    - region "Announcement banner" [ref=f15e14]:
+      - link [ref=f15e15] [cursor=pointer]:
+        - /url: https://www.realitydefender.com/lp/gartner
+      - generic [ref=f15e16]:
+        - button "Close announcement banner" [ref=f15e17] [cursor=pointer]
+        - generic [ref=f15e20]:
+          - paragraph [ref=f15e21]: Gartner® names Reality Defender a Market Shaper in deepfake detection, June 2026
+          - link "Get the report" [ref=f15e22] [cursor=pointer]:
+            - /url: https://www.realitydefender.com/lp/gartner
+    - generic [ref=f15e31]:
+      - link "Reality Defender Homepage" [ref=f15e32] [cursor=pointer]:
+        - /url: /
+      - button "Menu" [ref=f15e55] [cursor=pointer]
+    - separator
+  - main [ref=f15e58]:
+    - generic [ref=f15e60]:
+      - generic [ref=f15e62]:
+        - img "Station platform beside a train captured in motion." [ref=f15e65]
+        - generic [ref=f15e66]:
+          - heading "Deepfake intelligence for calls, meetings + submitted media" [level=1] [ref=f15e69]:
+            - generic [ref=f15e70]: Deepfake
+            - generic [ref=f15e71]: intelligence for
+            - generic [ref=f15e72]: calls, meetings
+            - generic [ref=f15e73]: + submitted
+            - generic [ref=f15e74]: media
+          - paragraph [ref=f15e76]: Bring deepfake intelligence to the systems handling payments, access + customer service. Scores + available detail help your teams decide what to verify, escalate or route across calls, meetings + submitted files.
+          - link "Talk to an expert" [ref=f15e78] [cursor=pointer]:
+            - /url: /get-in-touch
+      - generic [ref=f15e87]:
+        - heading "Customers + partners" [level=2] [ref=f15e90]
+        - generic [ref=f15e93]:
+          - img "JPMC logo" [ref=f15e96]
+          - img "Visa logo" [ref=f15e99]
+          - img "Accenture logo" [ref=f15e102]
+          - img "Peakmetrics logo" [ref=f15e105]
+      - generic [ref=f15e157]:
+        - heading "Specialized analysis for speech, video + images" [level=2] [ref=f15e159]
+        - generic [ref=f15e160]:
+          - generic [ref=f15e162]:
+            - generic [ref=f15e163]: 
+            - generic [ref=f15e165]:
+              - generic [ref=f15e166]:
+                - heading "Analyze voice" [level=3] [ref=f15e167]
+                - paragraph [ref=f15e169]: Audio models assess live and recorded speech for signs of synthesis or editing.
+              - link "Explore audio detection" [ref=f15e171] [cursor=pointer]:
+                - /url: https://www.realitydefender.com/audio-deepfake-detection
+          - generic [ref=f15e181]:
+            - generic [ref=f15e182]: 
+            - generic [ref=f15e184]:
+              - generic [ref=f15e185]:
+                - heading "Examine video" [level=3] [ref=f15e186]
+                - paragraph [ref=f15e188]: Video models examine faces, frames, and sound for signs of generation or manipulation.
+              - link "Explore video detection" [ref=f15e190] [cursor=pointer]:
+                - /url: https://www.realitydefender.com/deepfake-video-detection
+          - generic [ref=f15e200]:
+            - generic [ref=f15e201]: 
+            - generic [ref=f15e203]:
+              - generic [ref=f15e204]:
+                - heading "Inspect images" [level=3] [ref=f15e205]
+                - paragraph [ref=f15e207]: Image models inspect faces and full frames for signs of generation or alteration.
+              - link "Explore image detection" [ref=f15e209] [cursor=pointer]:
+                - /url: https://www.realitydefender.com/ai-generated-image-detection
+      - generic [ref=f15e220]:
+        - generic [ref=f15e221]:
+          - generic [ref=f15e223]:
+            - paragraph [ref=f15e224]: \
+            - paragraph [ref=f15e225]: PRODUCTS
+          - heading "Four products for distinct media workflows" [level=2] [ref=f15e228]
+        - generic [ref=f15e229]:
+          - link [ref=f15e230] [cursor=pointer]:
+            - /url: /product/realcall
+            - paragraph [ref=f15e231]: "RealCall: Synthetic-speech findings in the IVR + live calls"
+            - img "Woman looking at her phone beside a moving train." [ref=f15e234]
+          - link [ref=f15e235] [cursor=pointer]:
+            - /url: /product/realmeeting
+            - paragraph [ref=f15e236]: "RealMeeting: Participant media assessments during virtual meetings"
+          - link [ref=f15e239] [cursor=pointer]:
+            - /url: /product/realapi
+            - paragraph [ref=f15e240]: "RealAPI: Structured findings for files submitted by your application"
+          - link [ref=f15e243] [cursor=pointer]:
+            - /url: /product/realscan
+            - paragraph [ref=f15e244]: "RealScan: Browser-based investigation of suspicious files"
+        - generic [ref=f15e248]:
+          - paragraph [ref=f15e249]: Test the platform on your own calls and media
+          - link "Talk to an expert" [ref=f15e250] [cursor=pointer]:
+            - /url: https://www.realitydefender.com/get-in-touch
+      - generic [ref=f15e260]:
+        - generic [ref=f15e265] [cursor=pointer]
+        - generic [ref=f15e266]:
+          - heading "Watch a result move from media to decision" [level=2] [ref=f15e267]
+          - paragraph [ref=f15e269]: Follow a file through analysis, inspect its score and supporting detail, then see how the result reaches an existing workflow.
+      - generic [ref=f15e271]:
+        - generic [ref=f15e272]:
+          - generic [ref=f15e274]:
+            - paragraph [ref=f15e275]: \
+            - paragraph [ref=f15e276]: USE CASES
+          - heading "Fraud review, identity verification + media investigations" [level=2] [ref=f15e279]
+        - generic [ref=f15e280]:
+          - article [ref=f15e281]:
+            - link "Contact Center Fraud" [ref=f15e282] [cursor=pointer]:
+              - /url: /solutions/contact-center-security
+              - heading "Contact Center Fraud" [level=3] [ref=f15e289]
+              - paragraph [ref=f15e291]: Flag cloned voices and AI callers before an agent resets access, discloses information, or approves a transfer.
+          - article [ref=f15e292]:
+            - link "Identity Verification" [ref=f15e293] [cursor=pointer]:
+              - /url: /solutions/identity-verification-kyc
+              - heading "Identity Verification" [level=3] [ref=f15e300]
+              - paragraph [ref=f15e302]: Assess submitted selfies and video independently of document and face checks before onboarding proceeds.
+          - article [ref=f15e303]:
+            - link "Media Verification" [ref=f15e304] [cursor=pointer]:
+              - /url: /solutions/media-evidence-verification
+              - heading "Media Verification" [level=3] [ref=f15e311]
+              - paragraph [ref=f15e313]: File assessments help investigation, reporting + public-response teams decide what needs corroboration.
+      - generic [ref=f15e320]:
+        - generic [ref=f15e322]:
+          - paragraph [ref=f15e323]: \
+          - paragraph [ref=f15e324]: GARTNER® REPORT
+        - heading "Named a Market Shaper in deepfake detection" [level=2] [ref=f15e326]
+        - paragraph [ref=f15e328]: "Gartner’s Emerging Market Quadrant for Deepfake Detection: Startup Vendors (25 June 2026) examines the market and emerging vendors."
+        - link "Get the Gartner report" [ref=f15e330] [cursor=pointer]:
+          - /url: https://www.realitydefender.com/lp/gartner
+      - generic [ref=f15e341]:
+        - generic [ref=f15e342]:
+          - generic [ref=f15e344]:
+            - paragraph [ref=f15e345]: \
+            - paragraph [ref=f15e346]: RESEARCH + INSIGHTS
+          - heading "Model evaluation + integration guidance" [level=2] [ref=f15e349]
+        - generic [ref=f15e350]:
+          - article [ref=f15e351]:
+            - link [ref=f15e352] [cursor=pointer]:
+              - /url: /insights/evaluate-deepfake-detection-tools
+              - generic [ref=f15e363]:
+                - generic [ref=f15e364]:
+                  - generic [ref=f15e365]:
+                    - paragraph [ref=f15e366]: \
+                    - paragraph [ref=f15e367]: Insight
+                  - generic [ref=f15e368]:
+                    - paragraph [ref=f15e369]: \
+                    - time [ref=f15e370]: Mar 27, 2026
+                - heading "How to Evaluate Deepfake Detection Tools" [level=3] [ref=f15e371]
+          - article [ref=f15e372]:
+            - link [ref=f15e373] [cursor=pointer]:
+              - /url: /insights/executing-deepfake-detection-in-real-world-settings
+              - generic [ref=f15e384]:
+                - generic [ref=f15e385]:
+                  - generic [ref=f15e386]:
+                    - paragraph [ref=f15e387]: \
+                    - paragraph [ref=f15e388]: Insight
+                  - generic [ref=f15e389]:
+                    - paragraph [ref=f15e390]: \
+                    - time [ref=f15e391]: Sep 01, 2026
+                - heading "Executing deepfake detection in real-world settings" [level=3] [ref=f15e392]
+          - article [ref=f15e393]:
+            - link [ref=f15e394] [cursor=pointer]:
+              - /url: /insights/why-single-channel-deepfake-detection-leaves-a-gap
+              - generic [ref=f15e405]:
+                - generic [ref=f15e406]:
+                  - generic [ref=f15e407]:
+                    - paragraph [ref=f15e408]: \
+                    - paragraph [ref=f15e409]: Insight
+                  - generic [ref=f15e410]:
+                    - paragraph [ref=f15e411]: \
+                    - time [ref=f15e412]: Aug 25, 2026
+                - heading "Why single-channel deepfake detection leaves a gap" [level=3] [ref=f15e413]
+    - generic [ref=f15e416]:
+      - generic [ref=f15e417]:
+        - generic [ref=f15e418]:
+          - link "Reality Defender Homepage" [ref=f15e419] [cursor=pointer]:
+            - /url: /
+          - generic [ref=f15e442]:
+            - 'link "Open in new tab: Twitter" [ref=f15e443] [cursor=pointer]':
+              - /url: https://x.com/DetectDeepfakes
+            - 'link "Open in new tab: Linkedin" [ref=f15e447] [cursor=pointer]':
+              - /url: https://www.linkedin.com/company/reality-defender/
+        - generic [ref=f15e451]:
+          - heading "Subscribe to the Reality Defender Newsletter" [level=2] [ref=f15e452]
+          - generic [ref=f15e453]:
+            - generic [ref=f15e455]:
+              - generic [ref=f15e456]:
+                - generic [ref=f15e457]: Email*
+                - textbox "Email*" [ref=f15e459]:
+                  - /placeholder: firstlast@domain.com
+              - button "Subscribe" [ref=f15e462]
+            - paragraph [ref=f15e464]:
+              - text: Please see our
+              - link "Privacy Policy" [ref=f15e465] [cursor=pointer]:
+                - /url: /t-c/privacy-policy
+              - text: regarding how we will handle this information.
+      - generic [ref=f15e466]:
+        - generic [ref=f15e467]:
+          - link "Opens in a new tab" [ref=f15e468] [cursor=pointer]:
+            - /url: https://docs.realitydefender.com/
+            - text: Developer docs
+          - link "Policy center" [ref=f15e469] [cursor=pointer]:
+            - /url: /t-c/privacy-policy
+          - link "Opens in a new tab" [ref=f15e470] [cursor=pointer]:
+            - /url: https://trust.realitydefender.com/
+            - text: Security
+          - link "Opens in a new tab" [ref=f15e471] [cursor=pointer]:
+            - /url: https://intercom.help/reality-defender/en/
+            - text: Support
+        - paragraph [ref=f15e472]: © 2025 Reality Defender Inc.
+  - alert [ref=f15e473]

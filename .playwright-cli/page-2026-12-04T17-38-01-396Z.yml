@@ -1,0 +1,40 @@
+- generic [ref=f24e198]:
+  - banner [ref=f24e199]:
+    - button "DeepShield home" [ref=f24e200] [cursor=pointer]:
+      - generic [ref=f24e204]: DeepShield
+    - button "Back to website" [ref=f24e205] [cursor=pointer]
+  - main [ref=f24e208]:
+    - generic [ref=f24e209]:
+      - paragraph [ref=f24e210]: Analyst access · Secure workspace
+      - heading [level=1] [ref=f24e211]:
+        - text: Keep the evidence
+        - emphasis [ref=f24e212]: in context.
+      - paragraph [ref=f24e213]: Sign in to review media analysis, saved account history, publisher references, and URL checks in one place.
+      - figure "REVIEW PRINCIPLE / 01 Start with the source." [ref=f24e214]:
+        - img "An analyst reviewing a printed photograph and source notes" [ref=f24e215]
+        - generic [ref=f24e216]:
+          - generic [ref=f24e217]: REVIEW PRINCIPLE / 01
+          - generic [ref=f24e218]: Start with the source.
+      - generic [ref=f24e219]:
+        - paragraph [ref=f24e220]: Your account and saved reviews stay together.
+        - paragraph [ref=f24e224]: Model scores are signals, not proof.
+    - region "Welcome back." [ref=f24e227]:
+      - generic [ref=f24e228]: DeepShield account
+      - generic "Account access type" [ref=f24e229]:
+        - button "Sign in" [pressed] [ref=f24e230] [cursor=pointer]
+        - button "Create account" [ref=f24e231] [cursor=pointer]
+      - generic [ref=f24e232]:
+        - heading "Welcome back." [level=2] [ref=f24e233]
+        - paragraph [ref=f24e234]: Continue to your media review workspace.
+      - generic [ref=f24e235]:
+        - generic [ref=f24e236]:
+          - generic [ref=f24e237]: Email address
+          - textbox "Email address" [ref=f24e242]:
+            - /placeholder: you@example.com
+        - generic [ref=f24e243]:
+          - generic [ref=f24e244]: Password
+          - textbox "Password" [ref=f24e249]:
+            - /placeholder: At least 8 characters
+        - button "Sign in to workspace" [ref=f24e250] [cursor=pointer]
+      - paragraph [ref=f24e254]: Account access is handled by the connected DeepShield authentication service.
+  - contentinfo [ref=f24e255]: DeepShield · Media integrity workspace

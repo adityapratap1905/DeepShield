@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "selection_target": {
+    "validation_false_positive_rate": 0.05,
+    "validation_false_negative_rate": 0.05,
+    "dataset": "FaceForensics++ C23",
+    "official_split_commit": "b952e41cba017eb37593c39e12bd884a934791e1",
+    "note": "Operating bands selected on validation scores. Scores are not probability-calibrated and this dataset does not represent all real-world media."
+  },
+  "image": {
+    "likely_authentic_below": 0.21086996793746948,
+    "likely_manipulated_at_or_above": 0.8516199588775635,
+    "method": "ffpp_c23_validation_review_band",
+    "fingerprint": {
+      "image_checkpoint_sha256": "b37c5d233f9f61e4647cc2a618707aa7c1b4334c51fe5e294894b4597ea46972",
+      "face_detector_sha256": "8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4",
+      "face_aggregation": "largest",
+      "face_context_ratio": 0.25,
+      "maximum_detection_side": 1600,
+      "padded_rgb_value": 127,
+      "preprocessing_mode": "face_crop",
+      "preprocessing_resolution": 224,
+      "input_size": 224,
+      "threshold": 0.18280720710754395,
+      "face_detection_threshold": 0.65
+    },
+    "validation": {
+      "videos": 700,
+      "real_videos": 140,
+      "manipulated_videos": 560,
+      "one_middle_frame_per_video": true,
+      "target_false_positive_rate": 0.05,
+      "target_false_negative_rate": 0.05
+    },
+    "held_out_test": {
+      "videos": 700,
+      "real_videos": 140,
+      "manipulated_videos": 560,
+      "largest_face_binary_metrics_at_legacy_threshold": {
+        "samples": 700,
+        "accuracy": 0.8628571428571429,
+        "precision": 0.8729903536977492,
+        "recall": 0.9696428571428571,
+        "f1": 0.9187817258883249,
+        "roc_auc": 0.902015306122449,
+        "pr_auc": 0.9736893058108967,
+        "false_positive_rate": 0.5642857142857143,
+        "false_negative_rate": 0.030357142857142857,
+        "confusion_matrix_real_fake": [
+          [
+            61,
+            79
+          ],
+          [
+            17,
+            543
+          ]
+        ]
+      },
+      "all_face_mean_binary_metrics_at_legacy_threshold": {
+        "samples": 700,
+        "accuracy": 0.85,
+        "precision": 0.8593996840442338,
+        "recall": 0.9714285714285714,
+        "f1": 0.911986588432523,
+        "roc_auc": 0.8853826530612245,
+        "pr_auc": 0.9681583460437367,
+        "false_positive_rate": 0.6357142857142857,
+        "false_negative_rate": 0.02857142857142857,
+        "confusion_matrix_real_fake": [
+          [
+            51,
+            89
+          ],
+          [
+            16,
+            544
+          ]
+        ]
+      },
+      "confusion_rows_real_fake_columns_authentic_manipulated_inconclusive": [
+        [
+          66,
+          8,
+          66
+        ],
+        [
+          19,
+          339,
+          202
+        ]
+      ]
+    }
+  },
+  "video": {
+    "likely_authentic_below": 0.3469944503158331,
+    "likely_manipulated_at_or_above": 0.6889007240533829,
+    "method": "ffpp_c23_validation_review_band",
+    "fingerprint": {
+      "image_checkpoint_sha256": "b37c5d233f9f61e4647cc2a618707aa7c1b4334c51fe5e294894b4597ea46972",
+      "video_config_sha256": "620eafa2165067a14a24570c7826f96a98d583d1c14586c844998c70148eb582",
+      "face_aggregation": "mean",
+      "face_context_ratio": 0.25,
+      "maximum_detection_side": 1600,
+      "padded_rgb_value": 127,
+      "aggregation_method": "mean",
+      "sampling_fps": 1.0,
+      "frames_per_video": 4,
+      "maximum_frames": 4,
+      "minimum_frames": 3
+    },
+    "validation": {
+      "videos": 700,
+      "real_videos": 140,
+      "manipulated_videos": 560,
+      "target_false_positive_rate": 0.05,
+      "target_false_negative_rate": 0.05
+    },
+    "held_out_test": {
+      "videos": 700,
+      "real_videos": 140,
+      "manipulated_videos": 560,
+      "confusion_rows_real_fake_columns_authentic_manipulated_inconclusive": [
+        [
+          74,
+          6,
+          60
+        ],
+        [
+          26,
+          381,
+          153
+        ]
+      ]
+    }
+  }
+}

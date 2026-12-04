@@ -4,6 +4,7 @@
 import io
 import json
 import os
+import re
 import threading
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -100,24 +101,51 @@ def home():
 # -----------------------------------
 
 API_METHODS = {
-    "health": "GET",
-    "v1/auth/register": "POST",
-    "v1/auth/login": "POST",
-    "v1/auth/me": "GET",
-    "v1/auth/logout": "POST",
-    "v1/scan/image": "POST",
-    "v2/detect/image": "POST",
-    "v2/detect/video": "POST",
+    "health": {"GET"},
+    "v1/auth/register": {"POST"},
+    "v1/auth/login": {"POST"},
+    "v1/auth/me": {"GET"},
+    "v1/auth/logout": {"POST"},
+    "v1/profiles/me": {"GET", "PATCH"},
+    "v1/profiles/me/password": {"POST"},
+    "v1/profiles/me/avatar": {"POST", "DELETE"},
+    "v1/profiles/me/settings": {"GET", "PATCH"},
+    "v1/scan/image": {"POST"},
+    "v2/detect/image": {"POST"},
+    "v2/detect/video": {"POST"},
+    "v1/analyses": {"GET", "DELETE"},
+    "v1/analyses/summary": {"GET"},
+    "v1/fact-check/text": {"POST"},
+    "v1/fact-check/reports": {"GET"},
+    "v1/security/check-url": {"POST"},
 }
 
 
-@app.route("/api/<path:api_path>", methods=["GET", "POST"])
+def allowed_api_methods(api_path):
+    """Return the explicitly permitted methods for supported API paths."""
+    if api_path in API_METHODS:
+        return API_METHODS[api_path]
+    if re.fullmatch(r"v1/analyses/[^/]+", api_path):
+        return {"GET", "DELETE"}
+    if re.fullmatch(r"v1/fact-check/reports/[^/]+", api_path):
+        return {"GET", "DELETE"}
+    if re.fullmatch(r"v1/profiles/[^/]+/avatar", api_path):
+        return {"GET"}
+    return None
+
+
+@app.route("/api/<path:api_path>", methods=["GET", "POST", "PATCH", "DELETE"])
 def proxy_api(api_path):
-    expected_method = API_METHODS.get(api_path)
-    if expected_method is None:
+    allowed_methods = allowed_api_methods(api_path)
+    if allowed_methods is None:
         return jsonify({"detail": "API route not found."}), 404
-    if request.method != expected_method:
-        return jsonify({"detail": "Method not allowed."}), 405
+    if request.method not in allowed_methods:
+        return Response(
+            json.dumps({"detail": "Method not allowed."}),
+            status=405,
+            content_type="application/json",
+            headers={"Allow": ", ".join(sorted(allowed_methods))},
+        )
 
     headers = {"Accept": "application/json"}
     authorization = request.headers.get("Authorization")
@@ -126,13 +154,16 @@ def proxy_api(api_path):
     if request.content_type:
         headers["Content-Type"] = request.content_type
 
-    body = request.get_data(cache=False) if request.method == "POST" else None
+    body = request.get_data(cache=False) if request.method in {"POST", "PUT", "PATCH"} else None
     upstream_path = "/health" if api_path == "health" else f"/api/{api_path}"
+    upstream_url = f"{AUTH_API_BASE_URL}{upstream_path}"
+    if request.query_string:
+        upstream_url = f"{upstream_url}?{request.query_string.decode('latin-1')}"
     upstream_request = UrlRequest(
-        f"{AUTH_API_BASE_URL}{upstream_path}",
+        upstream_url,
         data=body,
         headers=headers,
-        method=expected_method,
+        method=request.method,
     )
     timeout = 600 if api_path in {"v1/scan/image", "v2/detect/image", "v2/detect/video"} else 20
 

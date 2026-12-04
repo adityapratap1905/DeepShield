@@ -2,7 +2,9 @@
 
 The website uses the React, TypeScript, Vite, Tailwind CSS, and lucide-react interface from the supplied DeepShield project archive. It keeps the website inside `web_app/` and uses the existing FastAPI authentication and inference endpoints. It is separate from Flutter's web platform runner in `mobile_app/web/`.
 
-The website includes a public landing page, backend-backed registration/login, and an authenticated dashboard for photo and video analysis. The photo scanner uses the existing FastAPI whole-image and face-manipulation signals endpoint. The video scanner uses the FaceForensics++ frame-sampling endpoint. Both are distinct from the bundled Keras classifier used by the legacy Flask `/predict` route.
+The website includes a public landing page, backend-backed registration/login, and an authenticated dashboard for photo and video analysis, published-review fact-checking, and URL reputation checks. The photo scanner uses the existing FastAPI whole-image and face-manipulation signals endpoint. The video scanner uses the FaceForensics++ frame-sampling endpoint. Completed analyses are synchronized with authenticated account history; analyst notes and older records remain browser-local. Both scanners are distinct from the bundled Keras classifier used by the legacy Flask `/predict` route. Fact-check and URL checks require server-side provider keys and show citations or threat-list results without claiming independent verification or guaranteed safety.
+
+The Manifest V3 Chrome extension is in `../browser_extension/`; its setup and privacy behavior are documented in that directory.
 
 ## Local development
 

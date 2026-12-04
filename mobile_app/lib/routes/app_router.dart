@@ -18,6 +18,7 @@ import '../features/scan/presentation/file_scanner_screen.dart';
 import '../features/scan/presentation/analysis_screen.dart';
 import '../features/scan/presentation/scan_result_screen.dart';
 import '../features/scan/presentation/full_report_screen.dart';
+import '../features/fact_check/presentation/fact_check_screen.dart';
 import '../features/history/presentation/history_screen.dart';
 import '../features/notifications/presentation/notifications_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
@@ -52,6 +53,7 @@ abstract class AppRoutes {
   static const String analysis = '/scan/analysis';
   static const String scanResult = '/scan/result';
   static const String fullReport = '/scan/report';
+  static const String factCheck = '/fact-check';
   static const String settings = '/settings';
   static const String reports = '/reports';
   static const String moderation = '/moderation';
@@ -85,6 +87,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         AppRoutes.scanFile,
         AppRoutes.scanResult,
         AppRoutes.fullReport,
+        AppRoutes.factCheck,
       ];
 
       // Redirect to onboarding if first launch
@@ -204,6 +207,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           final result = state.extra as ScanResultModel;
           return FullReportScreen(result: result);
         },
+      ),
+      GoRoute(
+        path: AppRoutes.factCheck,
+        builder: (_, __) => const FactCheckScreen(),
       ),
       GoRoute(
         path: AppRoutes.settings,

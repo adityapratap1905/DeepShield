@@ -2,15 +2,20 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/constants/app_constants.dart';
+import '../../../core/constants/api_constants.dart';
 import '../../../core/services/storage_service.dart';
 import '../../../models/history_item_model.dart';
 import '../../../models/scan_result_model.dart';
 
-/// Stores scan summaries and small local previews on this device.
+/// Merges account history with device-local summaries and image previews.
 class HistoryRepository {
+  HistoryRepository(this._dio);
+
+  final Dio _dio;
   static const int _maxItems = 100;
 
   Future<List<HistoryItemModel>> getHistory({
@@ -21,7 +26,37 @@ class HistoryRepository {
   }) async {
     final normalizedFilter = filter?.toLowerCase();
     final normalizedQuery = query?.trim().toLowerCase() ?? '';
-    var items = _readItems()
+    final localItems = _readItems();
+    final itemsById = {for (final item in localItems) item.id: item};
+    try {
+      final response = await _dio.get<Map<String, dynamic>>(
+        ApiConstants.analyses,
+        queryParameters: const {'limit': 100, 'offset': 0},
+      );
+      final rows = response.data?['items'];
+      if (rows is List) {
+        for (final row in rows.whereType<Map>()) {
+          final remote = HistoryItemModel.fromJson(
+            Map<String, dynamic>.from(row),
+          );
+          final local = itemsById[remote.id];
+          itemsById[remote.id] = HistoryItemModel(
+            id: remote.id,
+            scanType: remote.scanType,
+            target: remote.target,
+            threatLevel: remote.threatLevel,
+            isSafe: remote.isSafe,
+            scannedAt: remote.scannedAt,
+            confidenceScore: remote.confidenceScore,
+            thumbnailPath: local?.thumbnailPath,
+            resultData: remote.resultData,
+          );
+        }
+      }
+    } on DioException {
+      // Keep local history available while offline or when the API is unavailable.
+    }
+    var items = itemsById.values.toList()
       ..sort((a, b) => b.scannedAt.compareTo(a.scannedAt));
 
     if (normalizedFilter == 'safe') {
@@ -44,8 +79,9 @@ class HistoryRepository {
     ScanResultModel result, {
     File? sourceFile,
   }) async {
-    final resultId = result.id.trim().isEmpty ? 'scan' : result.id.trim();
-    final id = '${resultId}_${result.scannedAt.microsecondsSinceEpoch}';
+    final id = result.id.trim().isEmpty
+        ? 'scan_${result.scannedAt.microsecondsSinceEpoch}'
+        : result.id.trim();
     final thumbnailPath = await _saveThumbnail(id, sourceFile);
     final item = HistoryItemModel.fromScanResult(
       result,
@@ -69,6 +105,11 @@ class HistoryRepository {
   }
 
   Future<void> deleteHistoryItem(String id) async {
+    try {
+      await _dio.delete<void>(ApiConstants.analysisItem(id));
+    } on DioException catch (error) {
+      if (error.response?.statusCode != 404) rethrow;
+    }
     final items = _readItems();
     final removed = items.where((item) => item.id == id).toList();
     for (final item in removed) {
@@ -79,6 +120,7 @@ class HistoryRepository {
   }
 
   Future<void> clearAllHistory() async {
+    await _dio.delete<void>(ApiConstants.analyses);
     for (final item in _readItems()) {
       await _deleteThumbnail(item.thumbnailPath);
     }

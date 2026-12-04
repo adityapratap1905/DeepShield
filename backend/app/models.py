@@ -7,6 +7,7 @@ from datetime import datetime
 from sqlalchemy import (
     Boolean,
     DateTime,
+    Float,
     ForeignKey,
     Index,
     Integer,
@@ -193,6 +194,126 @@ class ScanReport(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     result_json: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AnalysisRun(Base):
+    """One user-owned analysis with its complete, versioned response."""
+
+    __tablename__ = "analysis_runs"
+    __table_args__ = (Index("ix_analysis_runs_user_created", "user_id", "created_at"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    input_type: Mapped[str] = mapped_column(String(24), nullable=False)
+    pipeline: Mapped[str] = mapped_column(String(80), nullable=False)
+    target: Mapped[str] = mapped_column(String(500), nullable=False)
+    result_json: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AnalysisFinding(Base):
+    """A single detector result, kept distinct from other analysis dimensions."""
+
+    __tablename__ = "analysis_findings"
+    __table_args__ = (
+        Index("ix_analysis_findings_run_domain", "analysis_id", "domain"),
+        Index("ix_analysis_findings_domain_positive", "domain", "positive"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    analysis_id: Mapped[str] = mapped_column(
+        ForeignKey("analysis_runs.id", ondelete="CASCADE"), nullable=False
+    )
+    domain: Mapped[str] = mapped_column(String(32), nullable=False)
+    detector: Mapped[str] = mapped_column(String(100), nullable=False)
+    model_version: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    verdict: Mapped[str] = mapped_column(String(80), nullable=False)
+    positive: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    score_semantics: Mapped[str] = mapped_column(String(80), nullable=False)
+    threshold: Mapped[float | None] = mapped_column(Float, nullable=True)
+    calibrated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    details_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ModelFeedback(Base):
+    """User corrections for photo model outputs, pending human review."""
+
+    __tablename__ = "model_feedback"
+    __table_args__ = (
+        UniqueConstraint("analysis_id", "user_id", name="uq_model_feedback_analysis_user"),
+        Index("ix_model_feedback_review_created", "review_status", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    analysis_id: Mapped[str] = mapped_column(
+        ForeignKey("analysis_runs.id", ondelete="CASCADE"), nullable=False
+    )
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    ai_generation_label: Mapped[str] = mapped_column(String(24), nullable=False)
+    face_manipulation_label: Mapped[str] = mapped_column(String(24), nullable=False)
+    image_path: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    image_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    image_consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    review_status: Mapped[str] = mapped_column(String(24), nullable=False, default="pending_review")
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    review_notes: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class FactCheckReport(Base):
+    """User-submitted text and its evidence-retrieval report."""
+
+    __tablename__ = "fact_check_reports"
+    __table_args__ = (Index("ix_fact_check_reports_user_created", "user_id", "created_at"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    provider: Mapped[str] = mapped_column(String(80), nullable=False)
+    extraction_method: Mapped[str] = mapped_column(String(40), nullable=False)
+    submitted_text: Mapped[str] = mapped_column(Text, nullable=False)
+    verdict: Mapped[str] = mapped_column(String(40), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class FactCheckClaim(Base):
+    """One submitted or sentence-segmented candidate claim in a report."""
+
+    __tablename__ = "fact_check_claims"
+    __table_args__ = (Index("ix_fact_check_claims_report", "report_id"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    report_id: Mapped[str] = mapped_column(
+        ForeignKey("fact_check_reports.id", ondelete="CASCADE"), nullable=False
+    )
+    claim_text: Mapped[str] = mapped_column(Text, nullable=False)
+    verdict: Mapped[str] = mapped_column(String(40), nullable=False)
+    explanation: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class EvidenceSource(Base):
+    """An external ClaimReview citation returned by the configured provider."""
+
+    __tablename__ = "evidence_sources"
+    __table_args__ = (Index("ix_evidence_sources_claim", "claim_id"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    claim_id: Mapped[str] = mapped_column(
+        ForeignKey("fact_check_claims.id", ondelete="CASCADE"), nullable=False
+    )
+    publisher: Mapped[str] = mapped_column(String(255), nullable=False)
+    publisher_site: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    source_url: Mapped[str] = mapped_column(String(1000), nullable=False)
+    title: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    source_rating: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    review_date: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    source_language: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    matched_claim: Mapped[str | None] = mapped_column(Text, nullable=True)
+    exact_match: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
 
 class Notification(Base):

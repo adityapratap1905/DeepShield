@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DeepShield</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="brand-row">
+        <div class="brand-mark" aria-hidden="true">DS</div>
+        <div><div class="eyebrow">DEEPSHIELD · PRIVATE CHECKS</div><h1>Media & claim review</h1></div>
+        <button id="settings-toggle" class="icon-button" type="button" aria-label="Connection settings" title="Connection settings">⚙</button>
+      </header>
+
+      <section id="connection-panel" class="panel connection-panel">
+        <h2>Connect to your DeepShield server</h2>
+        <label for="api-base">API base URL</label>
+        <input id="api-base" type="url" value="http://127.0.0.1:8000/api/v1" autocomplete="url" spellcheck="false">
+        <div class="credential-grid">
+          <div><label for="email">Email</label><input id="email" type="email" autocomplete="username"></div>
+          <div><label for="password">Password</label><input id="password" type="password" autocomplete="current-password"></div>
+        </div>
+        <button id="connect-button" class="primary-button" type="button">Allow server access and sign in</button>
+        <p class="fine-print">For remote servers use HTTPS. Your password is used only for sign-in and is not saved.</p>
+      </section>
+
+      <section id="account-panel" class="account-row" hidden>
+        <div><span class="status-dot"></span><span id="account-name">Signed in</span><span id="account-email" class="muted"></span></div>
+        <button id="sign-out" class="text-button" type="button">Sign out</button>
+      </section>
+
+      <section id="tools" hidden>
+        <div class="section-heading"><span class="eyebrow">Private, on-demand checks</span><span id="page-label" class="muted page-label"></span></div>
+
+        <article class="panel page-image-panel">
+          <div class="tool-title"><span class="tool-icon image-tool-icon">IMG</span><div><h2>Images on this page</h2><p>Find page images, choose up to five, then check for AI-generation signals.</p></div></div>
+          <button id="find-page-images" class="secondary-button" type="button">Find page images</button>
+          <div id="page-image-status" class="page-image-status" role="status" aria-live="polite"></div>
+          <div id="page-image-grid" class="page-image-grid"></div>
+          <button id="analyze-page-images" class="primary-button" type="button" disabled>Analyze selected images</button>
+          <div id="page-image-results" class="result" aria-live="polite"></div>
+          <p class="page-image-footnote">Only selected images are fetched and uploaded. JPG, PNG, WebP, and GIF are supported; animated GIFs use their first frame. Metadata is a separate, unverified clue.</p>
+        </article>
+
+        <article class="panel tool-panel">
+          <div class="tool-title"><span class="tool-icon">Aa</span><div><h2>Fact-check text</h2><p>Search existing publisher reviews.</p></div></div>
+          <button id="extract-page" class="secondary-button" type="button">Extract visible page text</button>
+          <textarea id="claim-text" rows="4" maxlength="20000" placeholder="Paste a claim or a short passage. Page text is never uploaded until you submit it."></textarea>
+          <button id="review-candidates" class="secondary-button" type="button">Review sentence candidates</button>
+          <div id="candidate-panel" class="candidate-panel" hidden>
+            <p class="candidate-hint">Sentence splitting only suggests boundaries. Select up to five statements to search; DeepShield does not decide which sentences are factual claims.</p>
+            <div id="candidate-list" class="candidate-list"></div>
+          </div>
+          <button id="check-claim" class="primary-button" type="button">Search claim reviews</button>
+          <div id="claim-result" class="result" aria-live="polite"></div>
+        </article>
+
+        <article class="panel tool-panel">
+          <div class="tool-title"><span class="tool-icon">URL</span><div><h2>Check a URL</h2><p>Threat-list lookup; no page fetch.</p></div></div>
+          <input id="url-value" type="url" maxlength="2048" placeholder="https://example.com/page">
+          <button id="check-url" class="secondary-button" type="button">Check website reputation</button>
+          <div id="url-result" class="result" aria-live="polite"></div>
+        </article>
+
+        <article class="panel tool-panel">
+          <div class="tool-title"><span class="tool-icon">FILE</span><div><h2>Scan local media</h2><p>Choose an image or video file from your device.</p></div></div>
+          <label class="file-picker" for="media-file">Choose image or video</label>
+          <input id="media-file" class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm">
+          <div id="selected-file" class="muted file-name">No file selected</div>
+          <button id="scan-file" class="secondary-button" type="button" disabled>Analyze selected media</button>
+          <div id="page-image-action" hidden>
+            <p class="pending-note">An image was selected from the page. DeepShield fetches it only after you confirm below.</p>
+            <button id="scan-page-image" class="secondary-button" type="button">Fetch and scan selected page image</button>
+          </div>
+          <div id="media-result" class="result" aria-live="polite"></div>
+        </article>
+
+        <article class="panel recent-panel">
+          <div class="row-between"><h2>Recent account activity</h2><button id="refresh-history" class="text-button" type="button">Refresh</button></div>
+          <div id="recent-list" class="recent-list"><span class="muted">Sign in to load account history.</span></div>
+        </article>
+
+        <p class="privacy-note">The extension reads page images only when you request discovery. It uploads only images you select, after origin permission. Scans go to your configured backend; URL reputation checks send the submitted URL to Google Web Risk.</p>
+      </section>
+
+      <div id="global-status" class="global-status" role="status" aria-live="polite"></div>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

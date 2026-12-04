@@ -27,6 +27,7 @@ backend/.env
 backend/.env.*.local
 backend/data/*.sqlite3*
 backend/data/private_media/
+backend/data/model_feedback/
 desktop.ini
 **/desktop.ini
 web_app/.venv/

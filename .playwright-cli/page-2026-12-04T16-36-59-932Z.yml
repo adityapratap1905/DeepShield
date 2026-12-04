@@ -1,0 +1,97 @@
+- generic [ref=f6e3]:
+  - banner [ref=f6e4]:
+    - generic [ref=f6e5]:
+      - link "DeepShield home" [ref=f6e6] [cursor=pointer]:
+        - /url: "#hero"
+        - text: DeepShield
+      - button "Open navigation menu" [ref=f6e10]
+  - main [ref=f6e12]:
+    - generic [ref=f6e14]:
+      - generic [ref=f6e15]:
+        - generic [ref=f6e16]: MEDIA INTEGRITY WORKSPACE
+        - heading "Review the media. Follow the evidence." [level=1] [ref=f6e18]: Review the media.Follow the evidence.
+        - paragraph [ref=f6e19]: Bring media signals, published claim reviews, and URL reputation checks into one careful review workflow.
+        - generic [ref=f6e20]:
+          - button "Open review workspace" [ref=f6e21]
+          - button "Create an account" [ref=f6e24]
+        - generic [ref=f6e25]:
+          - generic [ref=f6e26]: Real backend results
+          - generic [ref=f6e29]: Account-based history
+          - generic [ref=f6e32]: Clear service status
+      - generic [ref=f6e37]:
+        - generic [ref=f6e38]:
+          - generic [ref=f6e39]:
+            - generic [ref=f6e40]: Your review desk
+            - generic [ref=f6e41]: Choose a starting point
+          - generic [ref=f6e42]: Workspace
+        - generic [ref=f6e45]:
+          - button "Analyze photo or video Review AI-generation and manipulation signals." [ref=f6e46]:
+            - generic [ref=f6e53]:
+              - generic [ref=f6e54]: Analyze photo or video
+              - generic [ref=f6e55]: Review AI-generation and manipulation signals.
+          - generic [ref=f6e58]:
+            - button "Find claim reviews See matching publisher sources." [ref=f6e59]:
+              - generic [ref=f6e66]: Find claim reviews
+              - generic [ref=f6e67]: See matching publisher sources.
+            - button "Check a URL Look for known threat-list matches." [ref=f6e68]:
+              - generic [ref=f6e72]: Check a URL
+              - generic [ref=f6e73]: Look for known threat-list matches.
+        - generic [ref=f6e74]: Checks run only after you submit. Results depend on model availability and configured provider access.
+    - generic [ref=f6e78]:
+      - generic [ref=f6e79]:
+        - generic [ref=f6e80]: One workspace, distinct methods
+        - heading "A useful result starts with knowing what was checked." [level=2] [ref=f6e81]
+        - paragraph [ref=f6e82]: DeepShield keeps its media analysis paths separate and reports readiness from the connected backend.
+      - generic [ref=f6e83]:
+        - article [ref=f6e84]:
+          - paragraph [ref=f6e90]: Photo signals
+          - heading "Whole image plus face crops" [level=3] [ref=f6e91]
+          - paragraph [ref=f6e92]: The photo route checks whole-image AI-generation signals and separately analyzes detected face crops for manipulation signals.
+        - article [ref=f6e93]:
+          - paragraph [ref=f6e100]: Custom image model
+          - heading "FaceForensics++ EfficientNet-B0" [level=3] [ref=f6e101]
+          - paragraph [ref=f6e102]: A separate detector uses the configured trained artifact. It is not the same model as the photo-signals route.
+        - article [ref=f6e103]:
+          - paragraph [ref=f6e108]: Video estimate
+          - heading "Sampled frame review" [level=3] [ref=f6e109]
+          - paragraph [ref=f6e110]: The video route samples frames and aggregates image scores; it does not use a temporal motion model.
+    - generic [ref=f6e112]:
+      - generic [ref=f6e113]:
+        - generic [ref=f6e114]: More context for your review
+        - heading "Look beyond the file." [level=2] [ref=f6e115]
+        - paragraph [ref=f6e116]: Use published references and reputation data as separate context alongside media signals.
+      - generic [ref=f6e117]:
+        - article [ref=f6e118]:
+          - heading "Published claim reviews" [level=3] [ref=f6e122]
+          - paragraph [ref=f6e123]: Searches prior publisher fact-checks and returns matching wording, ratings, and citations. It does not independently verify a claim.
+        - article [ref=f6e124]:
+          - heading "URL threat-list lookup" [level=3] [ref=f6e127]
+          - paragraph [ref=f6e128]: Checks a submitted public URL against configured threat lists. A list match is a warning; no match is not a safety guarantee.
+        - paragraph [ref=f6e129]: These checks require server-configured providers. DeepShield displays an unavailable state when a provider is not configured or cannot be reached.
+    - generic [ref=f6e131]:
+      - generic [ref=f6e132]:
+        - generic [ref=f6e133]: Model notes
+        - heading "Read the estimate with care." [level=2] [ref=f6e134]
+        - paragraph [ref=f6e135]: The workspace shows live model readiness and the outputs returned for each submitted item. No benchmark number is invented in the interface.
+      - generic [ref=f6e136]:
+        - article [ref=f6e137]:
+          - heading "Uncalibrated score" [level=3] [ref=f6e138]
+          - paragraph [ref=f6e139]: A model score is not a calibrated probability or proof of authenticity.
+        - article [ref=f6e140]:
+          - heading "Model availability" [level=3] [ref=f6e141]
+          - paragraph [ref=f6e142]: The dashboard reads model status from the connected backend.
+        - article [ref=f6e143]:
+          - heading "Dataset limits" [level=3] [ref=f6e144]
+          - paragraph [ref=f6e145]: Performance on known datasets may not transfer to unfamiliar media.
+    - generic [ref=f6e147]:
+      - generic [ref=f6e148]:
+        - paragraph [ref=f6e149]: Review, then verify
+        - heading "Use signals as a starting point." [level=2] [ref=f6e150]
+        - paragraph [ref=f6e151]: Compare model outputs with source context, independent evidence, and provenance before acting on a conclusion.
+      - button "Open the workspace" [ref=f6e152]
+  - contentinfo [ref=f6e155]:
+    - generic [ref=f6e156]:
+      - link "DeepShield" [ref=f6e157] [cursor=pointer]:
+        - /url: "#hero"
+      - generic [ref=f6e160]: Media, claims, and URL review
+      - button "Analyst sign in" [ref=f6e161]

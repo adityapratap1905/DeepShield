@@ -17,6 +17,50 @@ from sklearn.metrics import (
 )
 
 
+def choose_review_band(
+    targets: list[int] | np.ndarray,
+    fake_probabilities: list[float] | np.ndarray,
+    *,
+    target_false_positive_rate: float = 0.05,
+    target_false_negative_rate: float = 0.05,
+) -> tuple[float, float]:
+    """Select authentic and manipulated cutoffs on validation data only.
+
+    The lower cutoff is the first empirical positive-score order statistic that
+    keeps false negatives at or below the requested rate. The upper cutoff is
+    the ROC operating point with maximum recall under the requested false-
+    positive-rate cap.
+    """
+    y_true = np.asarray(targets, dtype=np.int64).reshape(-1)
+    probabilities = np.asarray(fake_probabilities, dtype=np.float64).reshape(-1)
+    if y_true.size == 0 or y_true.size != probabilities.size:
+        raise ValueError("Review-band selection needs equally sized, non-empty arrays.")
+    if not np.isfinite(probabilities).all() or np.any((probabilities < 0) | (probabilities > 1)):
+        raise ValueError("Fake probabilities must be finite and between zero and one.")
+    if set(np.unique(y_true)) != {0, 1}:
+        raise ValueError("Review-band selection needs real=0 and fake=1 samples.")
+    if not 0.0 < target_false_positive_rate < 1.0:
+        raise ValueError("Target false-positive rate must be between zero and one.")
+    if not 0.0 < target_false_negative_rate < 1.0:
+        raise ValueError("Target false-negative rate must be between zero and one.")
+
+    positive_scores = np.sort(probabilities[y_true == 1])
+    low_index = min(int(np.ceil(target_false_negative_rate * positive_scores.size)), positive_scores.size - 1)
+    low = float(positive_scores[low_index])
+
+    false_positive_rate, recall, thresholds = roc_curve(y_true, probabilities, pos_label=1)
+    eligible = np.flatnonzero(
+        (false_positive_rate <= target_false_positive_rate) & np.isfinite(thresholds)
+    )
+    if eligible.size == 0:
+        raise ValueError("No finite decision threshold satisfies the false-positive target.")
+    best = max(eligible, key=lambda index: (float(recall[index]), float(thresholds[index])))
+    high = float(thresholds[best])
+    if low >= high:
+        raise ValueError("Validation scores do not support a non-empty three-way review band.")
+    return low, high
+
+
 def choose_f1_threshold(targets: list[int] | np.ndarray, fake_probabilities: list[float] | np.ndarray) -> float:
     """Choose the threshold with the highest fake-class F1 on supplied validation data."""
     y_true = np.asarray(targets, dtype=np.int64).reshape(-1)

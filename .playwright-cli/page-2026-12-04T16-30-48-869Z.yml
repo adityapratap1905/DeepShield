@@ -1,0 +1,35 @@
+- generic [ref=e346]:
+  - banner [ref=e347]:
+    - button "DeepShield" [ref=e348] [cursor=pointer]
+    - button "Back to Website" [ref=e352] [cursor=pointer]
+  - main [ref=e355]:
+    - generic [ref=e356]:
+      - generic [ref=e357]: DeepShield workspace
+      - heading "Review media with the evidence in view." [level=1] [ref=e359]
+      - paragraph [ref=e360]: Sign in to access your real analysis results, saved account history, publisher review lookups, and URL reputation checks.
+      - generic [ref=e361]:
+        - generic [ref=e366]:
+          - generic [ref=e367]: Your account, your reports
+          - paragraph [ref=e368]: Authenticate with the existing DeepShield service to load your workspace.
+        - generic [ref=e372]:
+          - generic [ref=e373]: Careful by design
+          - paragraph [ref=e374]: Model estimates are review signals. They do not establish authenticity on their own.
+    - region "Sign in to DeepShield" [ref=e375]:
+      - tablist "Account access" [ref=e376]:
+        - button "Sign in" [ref=e377] [cursor=pointer]
+        - button "Create account" [ref=e378] [cursor=pointer]
+      - generic [ref=e379]:
+        - heading "Sign in to DeepShield" [level=1] [ref=e380]
+        - paragraph [ref=e381]: Continue to your DeepShield media review workspace.
+      - generic [ref=e382]:
+        - generic [ref=e383]:
+          - generic [ref=e384]: Email address
+          - textbox "Email address" [ref=e389]:
+            - /placeholder: you@example.com
+        - generic [ref=e390]:
+          - generic [ref=e391]: Password
+          - textbox "Password" [ref=e396]:
+            - /placeholder: At least 8 characters
+        - button "Sign in to dashboard" [ref=e397] [cursor=pointer]
+      - paragraph [ref=e401]: Account access is handled by the connected DeepShield authentication service.
+  - contentinfo [ref=e402]: DeepShield · Sign in or create an account with the existing project authentication service.

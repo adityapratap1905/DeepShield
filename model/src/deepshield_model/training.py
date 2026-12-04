@@ -52,6 +52,55 @@ class JpegCompression:
             return compressed.convert("RGB")
 
 
+class RandomGamma:
+    """Apply mild exposure variation without touching validation transforms."""
+
+    def __init__(self, probability: float = 0.2, limits: tuple[float, float] = (0.85, 1.15)) -> None:
+        self.probability = probability
+        self.limits = limits
+
+    def __call__(self, image: Image.Image) -> Image.Image:
+        if random.random() >= self.probability:
+            return image
+        gamma = random.uniform(*self.limits)
+        lookup = np.round((np.arange(256, dtype=np.float32) / 255.0) ** gamma * 255.0)
+        lookup = np.clip(lookup, 0, 255).astype(np.uint8)
+        return Image.fromarray(lookup[np.asarray(image.convert("RGB"))], mode="RGB")
+
+
+class RandomResolutionDegradation:
+    """Mimic a mild resize/compression path seen in ordinary phone sharing."""
+
+    def __init__(self, probability: float = 0.12, scale: tuple[float, float] = (0.6, 0.85)) -> None:
+        self.probability = probability
+        self.scale = scale
+
+    def __call__(self, image: Image.Image) -> Image.Image:
+        if random.random() >= self.probability:
+            return image
+        width, height = image.size
+        factor = random.uniform(*self.scale)
+        reduced = image.resize(
+            (max(1, round(width * factor)), max(1, round(height * factor))),
+            Image.Resampling.BILINEAR,
+        )
+        return reduced.resize((width, height), Image.Resampling.BILINEAR)
+
+
+class GaussianSensorNoise:
+    """Add low-amplitude sensor-like noise to tensor data during training only."""
+
+    def __init__(self, probability: float = 0.15, limits: tuple[float, float] = (0.003, 0.015)) -> None:
+        self.probability = probability
+        self.limits = limits
+
+    def __call__(self, tensor: torch.Tensor) -> torch.Tensor:
+        if random.random() >= self.probability:
+            return tensor
+        standard_deviation = random.uniform(*self.limits)
+        return (tensor + torch.randn_like(tensor) * standard_deviation).clamp_(0.0, 1.0)
+
+
 class ManifestImageDataset(Dataset):
     def __init__(self, rows: list[dict[str, str]], root: Path, view: str, transform) -> None:
         self.rows = rows
@@ -126,10 +175,14 @@ def _transforms(image_size: int):
             transforms.RandomResizedCrop(image_size, scale=(0.82, 1.0), ratio=(0.85, 1.18)),
             transforms.RandomHorizontalFlip(p=0.5),
             transforms.RandomApply([transforms.ColorJitter(0.08, 0.08, 0.06, 0.025)], p=0.45),
+            RandomGamma(probability=0.2),
             transforms.RandomRotation(degrees=5),
+            transforms.RandomPerspective(distortion_scale=0.04, p=0.1),
             transforms.RandomApply([transforms.GaussianBlur(kernel_size=3, sigma=(0.1, 0.8))], p=0.12),
+            RandomResolutionDegradation(probability=0.12),
             JpegCompression(probability=0.25),
             transforms.ToTensor(),
+            GaussianSensorNoise(probability=0.15),
             transforms.Normalize(IMAGE_MEAN, IMAGE_STD),
         ]
     )
@@ -326,9 +379,13 @@ def train_one_model(
             "RandomResizedCrop(scale=0.82..1.0)",
             "HorizontalFlip(p=0.5)",
             "mild ColorJitter(p=0.45)",
+            "mild gamma exposure variation(0.85..1.15, p=0.2)",
             "mild RandomRotation(5 degrees)",
+            "mild RandomPerspective(distortion_scale=0.04, p=0.1)",
             "GaussianBlur(kernel=3, sigma=0.1..0.8, p=0.12)",
+            "bilinear downsample and restore(scale=0.6..0.85, p=0.12)",
             "JPEG recompression(quality=78, 86, or 94; p=0.25)",
+            "low-amplitude Gaussian sensor noise(std=0.003..0.015, p=0.15)",
         ],
         "train_images": len(train_dataset),
         "validation_images": len(validation_dataset),

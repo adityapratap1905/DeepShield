@@ -33,6 +33,15 @@ abstract class ApiConstants {
   static const String socialPosts = '/social/posts';
   static const String shareScanReport = '/scan-reports/share';
   static const String communities = '/communities';
+  static const String analyses = '/analyses';
+  static const String analysisSummary = '/analyses/summary';
+  static String analysisItem(String id) => '/analyses/$id';
+  static String analysisFeedback(String id) => '/analyses/$id/feedback';
+  static const String factCheckText = '/fact-check/text';
+  static const String factCheckReports = '/fact-check/reports';
+  static String factCheckReport(String id) =>
+      '/fact-check/reports/${Uri.encodeComponent(id)}';
+  static const String securityCheckUrl = '/security/check-url';
 
   // ── Scan ────────────────────────────────────────────────────────
   static const String scanUrl = '/scan/url';

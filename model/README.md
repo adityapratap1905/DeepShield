@@ -68,6 +68,8 @@ python scripts/select_image_model.py
 
 ConvNeXt-Tiny is skipped automatically when CUDA is unavailable. On CPU, use a smaller frame count or train only ResNet-18 and EfficientNet-B0 if the full run exceeds the available time or memory. Training uses two stages, with backbone blocks progressively unfrozen in stage two, AdamW, differential backbone/head learning rates, a learning-rate scheduler, early stopping, reproducible seeds, mixed precision on CUDA, and balanced video/class sampling. Per-experiment JSON records include dataset and manipulation counts, training settings, augmentation, threshold, metrics, and hardware. The selected checkpoint is chosen from validation metrics only and saved to `artifacts/deepfake_image_best.pt`; candidate checkpoints and per-experiment JSON records are also written under `artifacts/` and `reports/image_experiments/`.
 
+Training-only augmentations include mild exposure/gamma changes, perspective variation, downsample/restore, and low-amplitude sensor noise. They are recorded in each experiment report. Adding these transforms does not change the active checkpoint until a new training run is evaluated and selected.
+
 The saved image threshold is selected on validation frames only. Test data is not read during training or model selection.
 
 To continue fine-tuning a compatible selected checkpoint, pass `--initial-checkpoint` and write to a separate output directory:
@@ -114,7 +116,9 @@ python scripts/predict.py --media image --input path\to\photo.jpg
 python scripts/predict.py --media video --input path\to\clip.mp4
 ```
 
-Image and video responses include `REAL`/`FAKE`, fake probability, confidence, and the selected threshold. Confidence is a model score, not a calibrated probability of authenticity. Video responses also include sampled frame count and no-face frame count. Invalid media and videos with too few usable frames return an error instead of a fabricated result.
+Image and video responses include the backward-compatible `REAL`/`FAKE`, fake score, confidence, and selected threshold fields. When the checkpoint and inference fingerprint match `config/deepfake_decision_bands.json`, they also include a validation-selected `assessment` (`likely_authentic`, `inconclusive`, or `likely_manipulated`). Confidence remains an uncalibrated model score, not a probability of authenticity. Video responses also include sampled frame count and no-face frame count. Invalid media and videos with too few usable frames return an error instead of a fabricated result.
+
+The custom image path scores the largest face, matching the crop selected during training. Video frame scores retain multi-face averaging to preserve the saved video calibration. Both photo endpoints expose heuristic quality warnings. A flagged photo has inconclusive AI-generation and face assessments, while its raw scores and backward-compatible predictions remain available. See [FALSE_POSITIVE_INVESTIGATION.md](FALSE_POSITIVE_INVESTIGATION.md) for the audit, raw-frame evaluation, decision-band results, and limits.
 
 ## Outputs and limitations
 
@@ -125,3 +129,13 @@ Image and video responses include `REAL`/`FAKE`, fake probability, confidence, a
 - FF++ preparation statistics: `data/processed/preparation_report.json`
 
 The system is trained and evaluated on FaceForensics++ C23. Its results do not establish performance on unseen manipulation methods, other domains, or every upload quality. Do not describe a `REAL` prediction as proof of authenticity. The video baseline has no learned temporal component.
+
+## Check the active mobile face detector
+
+The mobile photo endpoint uses a separate pretrained hybrid ONNX face classifier. To measure its current cutoff on the local FF++ C23 full-frame validation/test splits, run from `model/`:
+
+```powershell
+python scripts/calibrate_mobile_face_threshold.py
+```
+
+The script runs YuNet and the face classifier together, selects candidate false-positive targets from validation only, and reports them against the untouched test split in `reports/mobile_photo_face_threshold_calibration.json`. It does not modify model weights or production thresholds. The current cross-dataset results and promotion decision are recorded in [THIRD_PARTY_MODEL.md](THIRD_PARTY_MODEL.md).

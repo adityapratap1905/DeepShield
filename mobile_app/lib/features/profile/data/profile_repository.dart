@@ -71,7 +71,7 @@ class ProfileRepository {
       throw const FormatException('Invalid profile response.');
     }
     final profile = UserModel.fromJson(response.data as Map<String, dynamic>);
-    final scans = await HistoryRepository().getHistory(page: 1, limit: 100);
+    final scans = await HistoryRepository(_dio).getHistory(page: 1, limit: 100);
     final photoScans =
         scans.where((item) => item.scanType == ScanType.file).length;
     final videoScans =

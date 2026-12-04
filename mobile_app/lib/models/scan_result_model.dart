@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 /// Threat level enum
-enum ThreatLevel { safe, low, medium, high, critical }
+enum ThreatLevel { safe, low, medium, high, critical, unknown }
 
 extension ThreatLevelExt on ThreatLevel {
   String get label {
@@ -16,6 +16,8 @@ extension ThreatLevelExt on ThreatLevel {
         return 'High Risk';
       case ThreatLevel.critical:
         return 'Critical';
+      case ThreatLevel.unknown:
+        return 'Not rated';
     }
   }
 }
@@ -32,6 +34,8 @@ ThreatLevel threatLevelFromString(String s) {
       return ThreatLevel.high;
     case 'critical':
       return ThreatLevel.critical;
+    case 'unknown':
+      return ThreatLevel.unknown;
     default:
       return ThreatLevel.medium;
   }

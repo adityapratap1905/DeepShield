@@ -14,6 +14,7 @@ import '../../../core/widgets/ds_card.dart';
 import '../../../models/scan_result_model.dart';
 import '../../social/data/social_repository.dart';
 import '../../../routes/app_router.dart';
+import 'model_feedback_card.dart';
 
 /// Displays the estimate returned by the configured analysis service.
 class ScanResultScreen extends StatelessWidget {
@@ -44,21 +45,52 @@ class ScanResultScreen extends StatelessWidget {
 
   bool get _isVideoScan => result.scanType == ScanType.video;
   bool get _isPhotoScan => result.scanType == ScanType.file;
+  bool get _isUrlScan => result.scanType == ScanType.url;
+  bool get _qualityLimited {
+    final quality = result.extraData?['quality_assessment'];
+    return quality is Map && quality['status'] == 'warning';
+  }
+
+  String get _urlThreatTypes {
+    final types = result.extraData?['threat_types'];
+    return types is List && types.isNotEmpty
+        ? types.join(', ')
+        : 'No threat-list match returned';
+  }
 
   bool get _isSafe =>
       !_isVideoScan &&
       !result.isDemo &&
-      _aiPrediction == 'no_ai_generation_signal' &&
-      _facePrediction == 'no_face_manipulation_signal';
+      (_aiAssessment == 'no_strong_signal' ||
+          (_aiAssessment == null &&
+              _aiPrediction == 'no_ai_generation_signal')) &&
+      _faceAssessment == 'no_face_manipulation_signal';
 
   String? get _aiPrediction => result.extraData?['prediction'] as String?;
-  String get _aiCheckStatus => switch (_aiPrediction) {
-        'ai_generated' => 'AI-generation signal found',
-        'no_ai_generation_signal' => 'No strong AI-generation signal',
-        _ => 'AI-generation check unavailable',
-      };
+  String? get _aiAssessment =>
+      result.extraData?['ai_generation_assessment'] as String?;
+  String get _aiCheckStatus {
+    if (_aiAssessment == 'inconclusive') {
+      return 'AI-generation check inconclusive';
+    }
+    if (_aiAssessment == 'signal_detected') {
+      return 'AI-generation signal found';
+    }
+    if (_aiAssessment == 'no_strong_signal') {
+      return 'No strong AI-generation signal';
+    }
+    return switch (_aiPrediction) {
+      'ai_generated' => 'AI-generation signal found',
+      'no_ai_generation_signal' => 'No strong AI-generation signal',
+      _ => 'AI-generation check unavailable',
+    };
+  }
+
   String? get _facePrediction =>
       result.extraData?['face_manipulation_prediction'] as String?;
+  String? get _faceAssessment =>
+      (result.extraData?['face_manipulation_assessment'] as String?) ??
+      _facePrediction;
   double? get _faceManipulationScore =>
       (result.extraData?['face_manipulation_probability'] as num?)?.toDouble();
   int get _facesDetected =>
@@ -66,20 +98,38 @@ class ScanResultScreen extends StatelessWidget {
   int get _facesAnalyzed =>
       (result.extraData?['faces_analyzed'] as num?)?.toInt() ?? 0;
 
-  String get _faceCheckStatus => switch (_facePrediction) {
-        'face_manipulation_signal' => 'Face manipulation signal found',
-        'no_face_manipulation_signal' =>
-          'No strong signal in analyzed face crops',
-        'no_face_detected' => 'Not run — no face detected',
-        _ => 'Face check unavailable',
-      };
+  String get _faceCheckStatus {
+    if (_qualityLimited && _facesAnalyzed > 0) {
+      return 'Image quality flagged — face check inconclusive';
+    }
+    return switch (_faceAssessment) {
+      'face_manipulation_signal' => 'Face manipulation signal found',
+      'face_manipulation_inconclusive' =>
+        'Borderline score — face check inconclusive',
+      'no_face_manipulation_signal' =>
+        'No strong signal in analyzed face crops',
+      'no_face_detected' => 'Not run — no face detected',
+      _ => 'Face check unavailable',
+    };
+  }
 
   bool get _hasManipulationSignal =>
-      _aiPrediction == 'ai_generated' ||
-      _facePrediction == 'face_manipulation_signal' ||
-      (_isVideoScan && result.extraData?['prediction'] == 'FAKE');
+      (_aiAssessment == 'signal_detected' ||
+          (_aiAssessment == null && _aiPrediction == 'ai_generated')) ||
+      _faceAssessment == 'face_manipulation_signal' ||
+      (_isVideoScan &&
+          (result.extraData?['assessment'] == 'likely_manipulated' ||
+              (result.extraData?['assessment'] == null &&
+                  result.extraData?['prediction'] == 'FAKE')));
 
   Color _getPrimaryColor(bool isDark) {
+    if (_isUrlScan) {
+      return result.extraData?['verdict'] == 'listed_threat'
+          ? (isDark ? AppColors.danger : AppColors.dangerLight)
+          : (isDark
+              ? AppColors.textSecondaryDark
+              : AppColors.textSecondaryLight);
+    }
     if (_hasManipulationSignal) {
       return isDark ? AppColors.danger : AppColors.dangerLight;
     }
@@ -91,20 +141,37 @@ class ScanResultScreen extends StatelessWidget {
       ? Icons.gpp_bad_rounded
       : _isVideoScan
           ? Icons.movie_filter_rounded
-          : Icons.analytics_rounded;
+          : _isUrlScan
+              ? Icons.shield_outlined
+              : Icons.analytics_rounded;
   String get _verdict {
     if (result.isDemo) return 'Demo Only — No Analysis';
+    if (_isUrlScan) {
+      return result.extraData?['verdict'] == 'listed_threat'
+          ? 'Threat List Match'
+          : 'No Threat List Match';
+    }
     if (_isVideoScan) {
+      switch (result.extraData?['assessment']) {
+        case 'likely_authentic':
+          return 'Likely Authentic — Video Estimate';
+        case 'likely_manipulated':
+          return 'Likely Manipulated Signal Found';
+        case 'inconclusive':
+          return 'Video Assessment Inconclusive';
+      }
       return result.extraData?['prediction'] == 'FAKE'
           ? 'Video Deepfake Signal Found'
           : 'No Strong Video Deepfake Signal';
     }
-    final aiSignal = _aiPrediction == 'ai_generated';
-    final faceSignal = _facePrediction == 'face_manipulation_signal';
+    final aiSignal = _aiAssessment == 'signal_detected' ||
+        (_aiAssessment == null && _aiPrediction == 'ai_generated');
+    final faceSignal = _faceAssessment == 'face_manipulation_signal';
     if (aiSignal && faceSignal) return 'Multiple Manipulation Signals Found';
     if (faceSignal) return 'Face Manipulation Signal Found';
     if (aiSignal) return 'AI-Generated Signal Found';
-    if (_facePrediction == 'no_face_detected') {
+    if (_faceAssessment == 'no_face_detected' ||
+        _faceAssessment == 'face_manipulation_inconclusive') {
       return 'Face Check Inconclusive';
     }
     if (_facesAnalyzed > 0) return 'No Strong Manipulation Signal Found';
@@ -115,11 +182,27 @@ class ScanResultScreen extends StatelessWidget {
     if (result.isDemo) {
       return 'No model analysis was performed, so this result says nothing about the image.';
     }
+    if (_isUrlScan) {
+      return result.extraData?['explanation'] as String? ??
+          'A missing threat-list match is not proof that the website is safe.';
+    }
     if (_isVideoScan) {
+      if (result.extraData?['assessment'] == 'inconclusive') {
+        return 'The score falls in the validation-selected review band. This estimate is not proof of authenticity or manipulation.';
+      }
       return 'A few frames were sampled from this clip. This estimate is not proof of authenticity.';
     }
-    if (_facePrediction == 'no_face_detected') {
+    if (_qualityLimited) {
+      return 'Image quality flags make the photo assessment inconclusive. Upload a clearer image if possible. Model estimates are not proof of authenticity.';
+    }
+    if (_faceAssessment == 'no_face_detected') {
       return 'No face was detected, so face manipulation could not be assessed. Model estimates are not proof of authenticity.';
+    }
+    if (_faceAssessment == 'face_manipulation_inconclusive') {
+      return 'The face score was close to the model decision threshold, so this check is inconclusive. Model estimates are not proof of authenticity.';
+    }
+    if (_aiAssessment == 'inconclusive') {
+      return 'Image quality flags make the AI-generation check inconclusive. Upload a clearer image if possible. Model estimates are not proof of authenticity.';
     }
     return 'These model scores are estimates, not proof. The face check only evaluates detected face crops.';
   }
@@ -174,8 +257,9 @@ class ScanResultScreen extends StatelessWidget {
                     icon: _icon,
                     verdict: _verdict,
                     description: _description,
-                    confidenceScore:
-                        result.isDemo ? null : result.confidenceScore,
+                    confidenceScore: result.isDemo || _isUrlScan
+                        ? null
+                        : result.confidenceScore,
                     isVideoScan: _isVideoScan,
                   ),
                   const SizedBox(height: 14),
@@ -183,6 +267,12 @@ class ScanResultScreen extends StatelessWidget {
                   // Show the separate AI-generation and face-analysis outputs.
                   if (result.isDemo)
                     const _DemoResultNotice()
+                  else if (_isUrlScan)
+                    _UrlReputationCard(
+                      result: result,
+                      isDark: isDark,
+                      primaryColor: primaryColor,
+                    )
                   else if (_isVideoScan)
                     _VideoAnalysisCard(
                       result: result,
@@ -210,14 +300,35 @@ class ScanResultScreen extends StatelessWidget {
 
                   if (!result.isDemo && _isVideoScan)
                     _VideoGuidanceCard(isDark: isDark)
-                  else if (!result.isDemo)
+                  else if (!result.isDemo && _isPhotoScan)
                     _ResultGuidanceCard(
                       faceCheckWasSkipped:
                           _facePrediction == 'no_face_detected',
                       isDark: isDark,
                     ),
 
+                  if (!result.isDemo && _isPhotoScan) ...[
+                    const SizedBox(height: 12),
+                    ModelFeedbackCard(result: result),
+                  ],
+
                   if (!result.isDemo) const SizedBox(height: 16),
+
+                  if (!result.isDemo && !_isUrlScan && _hasManipulationSignal)
+                    OutlinedButton.icon(
+                      onPressed: () => context.push(AppRoutes.factCheck),
+                      icon: const Icon(Icons.fact_check_outlined),
+                      label: const Text('Check a related claim'),
+                    ),
+                  if (!result.isDemo && !_isUrlScan && _hasManipulationSignal)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 6),
+                      child: Text(
+                        'DeepShield does not extract claims from this media. Enter text manually to search published reviews.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 11, height: 1.4),
+                      ),
+                    ),
 
                   // Threat details
                   _DetailCard(
@@ -242,7 +353,9 @@ class ScanResultScreen extends StatelessWidget {
                         _DetailRow(
                           label: 'AI-generation check',
                           value: _aiCheckStatus,
-                          valueColor: _aiPrediction == 'ai_generated'
+                          valueColor: _aiAssessment == 'signal_detected' ||
+                                  (_aiAssessment == null &&
+                                      _aiPrediction == 'ai_generated')
                               ? (isDark
                                   ? AppColors.danger
                                   : AppColors.dangerLight)
@@ -263,7 +376,7 @@ class ScanResultScreen extends StatelessWidget {
                           label: 'Face check',
                           value: _faceCheckStatus,
                           valueColor:
-                              _facePrediction == 'face_manipulation_signal'
+                              _faceAssessment == 'face_manipulation_signal'
                                   ? (isDark
                                       ? AppColors.danger
                                       : AppColors.dangerLight)
@@ -286,7 +399,11 @@ class ScanResultScreen extends StatelessWidget {
                             isDark: isDark,
                           ),
                       ],
-                      if (!result.isDemo && _isVideoScan) ...[
+                      if (!result.isDemo &&
+                          _isVideoScan &&
+                          (result.extraData?['assessment'] == null ||
+                              result.extraData?['assessment'] ==
+                                  'unavailable')) ...[
                         _DetailRow(
                           label: 'Video result',
                           value: result.extraData?['prediction'] as String? ??
@@ -306,13 +423,27 @@ class ScanResultScreen extends StatelessWidget {
                           isDark: isDark,
                         ),
                       ],
-                      _DetailRow(
-                          label: 'Scan Time',
-                          value: '${result.scanDurationMs}ms',
-                          valueColor: isDark
-                              ? AppColors.textSecondaryDark
-                              : AppColors.textSecondaryLight,
-                          isDark: isDark),
+                      if (!result.isDemo && _isUrlScan) ...[
+                        _DetailRow(
+                          label: 'Threat lists',
+                          value: _urlThreatTypes,
+                          isDark: isDark,
+                        ),
+                        _DetailRow(
+                          label: 'Provider',
+                          value: result.extraData?['provider'] as String? ??
+                              'Unavailable',
+                          isDark: isDark,
+                        ),
+                      ],
+                      if (!_isUrlScan)
+                        _DetailRow(
+                            label: 'Scan Time',
+                            value: '${result.scanDurationMs}ms',
+                            valueColor: isDark
+                                ? AppColors.textSecondaryDark
+                                : AppColors.textSecondaryLight,
+                            isDark: isDark),
                       _DetailRow(
                           label: 'Scanned At',
                           value: DateFormat('MMM d, yyyy HH:mm')
@@ -371,30 +502,87 @@ class ScanResultScreen extends StatelessWidget {
                     ],
                   ).animate().fadeIn(delay: 500.ms),
                   const SizedBox(height: 12),
-                  DSButton(
-                    label: 'Share report and media',
-                    onPressed:
-                        result.isDemo ? null : () => _shareReport(context),
-                    variant: DSButtonVariant.secondary,
-                    isFullWidth: true,
-                    leadingIcon: Icons.share_outlined,
-                  ).animate().fadeIn(delay: 550.ms),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Shares the original scanned file and its report with the community feed.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: isDark
-                          ? AppColors.textTertiaryDark
-                          : AppColors.textTertiaryLight,
-                      fontSize: 11,
+                  if (!_isUrlScan) ...[
+                    DSButton(
+                      label: 'Share report and media',
+                      onPressed:
+                          result.isDemo ? null : () => _shareReport(context),
+                      variant: DSButtonVariant.secondary,
+                      isFullWidth: true,
+                      leadingIcon: Icons.share_outlined,
+                    ).animate().fadeIn(delay: 550.ms),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Shares the original scanned file and its report with the community feed.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: isDark
+                            ? AppColors.textTertiaryDark
+                            : AppColors.textTertiaryLight,
+                        fontSize: 11,
+                      ),
                     ),
-                  ),
+                  ],
                 ]),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _UrlReputationCard extends StatelessWidget {
+  const _UrlReputationCard({
+    required this.result,
+    required this.isDark,
+    required this.primaryColor,
+  });
+
+  final ScanResultModel result;
+  final bool isDark;
+  final Color primaryColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final extra = result.extraData ?? const <String, dynamic>{};
+    final threatTypes = extra['threat_types'] is List
+        ? (extra['threat_types'] as List).join(', ')
+        : '';
+    final explanation = extra['explanation'] as String? ??
+        'A missing list match is not proof that the site is safe.';
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        color: primaryColor.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: primaryColor.withValues(alpha: 0.24)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Website reputation',
+              style:
+                  TextStyle(color: primaryColor, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          Text(explanation,
+              style: TextStyle(
+                  color: isDark
+                      ? AppColors.textSecondaryDark
+                      : AppColors.textSecondaryLight,
+                  fontSize: 13,
+                  height: 1.45)),
+          if (threatTypes.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text('Matched lists: $threatTypes',
+                style: TextStyle(
+                    color: primaryColor,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600)),
+          ],
+        ],
       ),
     );
   }

@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "DeepShield",
+  "version": "0.2.0",
+  "description": "User-initiated page image discovery, AI-generation signals, URL checks, and claim reviews.",
+  "minimum_chrome_version": "111",
+  "action": {
+    "default_title": "Open DeepShield",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "permissions": ["activeTab", "scripting", "storage", "contextMenus"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"]
+}

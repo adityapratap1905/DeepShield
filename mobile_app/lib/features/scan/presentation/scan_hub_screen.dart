@@ -190,6 +190,32 @@ class _ScanHubScreenState extends State<ScanHubScreen> {
                     borderRadius: BorderRadius.circular(13)),
               ),
             ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => context.push(AppRoutes.factCheck),
+              icon: const Icon(Icons.fact_check_outlined),
+              label: const Text('Check a claim against published reviews'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: accent,
+                side: BorderSide(color: border),
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(13)),
+              ),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => context.push(AppRoutes.scanUrl),
+              icon: const Icon(Icons.shield_outlined),
+              label: const Text('Check a website or link'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: accent,
+                side: BorderSide(color: border),
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(13)),
+              ),
+            ),
             const SizedBox(height: 18),
             Container(
               padding: const EdgeInsets.all(14),

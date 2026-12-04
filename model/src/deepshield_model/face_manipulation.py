@@ -16,6 +16,8 @@ IMAGE_MEAN = np.asarray((0.485, 0.456, 0.406), dtype=np.float32)
 IMAGE_STD = np.asarray((0.229, 0.224, 0.225), dtype=np.float32)
 MODEL_VERSION = "deepfake-hybrid-onnx-2a766f2"
 DEFAULT_FACE_DETECTION_THRESHOLD = 0.65
+DEFAULT_MANIPULATION_THRESHOLD = 0.5
+MANIPULATION_REVIEW_MARGIN = 0.05
 MAX_FACES_TO_ANALYZE = 10
 
 
@@ -26,6 +28,43 @@ class FaceManipulationPrediction:
     face_count: int
     faces_analyzed: int
     model_version: str
+    raw_prediction: str
+    per_face_scores: tuple[float, ...]
+    supporting_faces: int
+
+
+def classify_face_score_set(
+    scores: tuple[float, ...] | list[float],
+    *,
+    threshold: float = DEFAULT_MANIPULATION_THRESHOLD,
+    review_margin: float = MANIPULATION_REVIEW_MARGIN,
+) -> tuple[str, str, int]:
+    """Return photo assessment, raw max-score assessment, and strong-face count.
+
+    In a group photo, one isolated high score is inconclusive at photo level: the
+    model has not established whether the outlier is manipulation or a hard real
+    face. The raw per-face evidence remains available for review.
+    """
+    if not scores:
+        return "no_face_detected", "no_face_detected", 0
+    if not 0.0 <= threshold <= 1.0 or not 0.0 <= review_margin <= 1.0:
+        raise ValueError("Threshold and review margin must be between zero and one.")
+    if any(not np.isfinite(score) or not 0.0 <= score <= 1.0 for score in scores):
+        raise ValueError("Face scores must be finite values between zero and one.")
+
+    maximum = max(scores)
+    if maximum > threshold + review_margin:
+        raw_prediction = "face_manipulation_signal"
+    elif maximum < threshold - review_margin:
+        raw_prediction = "no_face_manipulation_signal"
+    else:
+        raw_prediction = "face_manipulation_inconclusive"
+    supporting_faces = sum(score > threshold + review_margin for score in scores)
+
+    prediction = raw_prediction
+    if raw_prediction == "face_manipulation_signal" and len(scores) > 1 and supporting_faces < 2:
+        prediction = "face_manipulation_inconclusive"
+    return prediction, raw_prediction, supporting_faces
 
 
 class FaceManipulationClassifier:
@@ -63,7 +102,8 @@ class FaceManipulationClassifier:
         self.input_name = inputs[0].name
         self.output_name = outputs[0].name
         self.model_version = MODEL_VERSION
-        self.threshold = 0.5
+        self.threshold = DEFAULT_MANIPULATION_THRESHOLD
+        self.review_margin = MANIPULATION_REVIEW_MARGIN
 
     @staticmethod
     def _preprocess_face(rgb: np.ndarray) -> np.ndarray:
@@ -121,6 +161,9 @@ class FaceManipulationClassifier:
                 face_count=0,
                 faces_analyzed=0,
                 model_version=self.model_version,
+                raw_prediction="no_face_detected",
+                per_face_scores=(),
+                supporting_faces=0,
             )
 
         rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
@@ -145,6 +188,9 @@ class FaceManipulationClassifier:
                 face_count=len(boxes),
                 faces_analyzed=0,
                 model_version=self.model_version,
+                raw_prediction="no_face_detected",
+                per_face_scores=(),
+                supporting_faces=0,
             )
 
         batch = np.concatenate(face_tensors, axis=0)
@@ -159,11 +205,12 @@ class FaceManipulationClassifier:
         exponentials = np.exp(shifted)
         probabilities = exponentials[:, 0] / exponentials.sum(axis=1)
 
-        probability = float(np.max(probabilities))
-        prediction = (
-            "face_manipulation_signal"
-            if probability >= self.threshold
-            else "no_face_manipulation_signal"
+        face_scores = tuple(float(value) for value in probabilities)
+        probability = max(face_scores)
+        prediction, raw_prediction, supporting_faces = classify_face_score_set(
+            face_scores,
+            threshold=self.threshold,
+            review_margin=self.review_margin,
         )
         return FaceManipulationPrediction(
             prediction=prediction,
@@ -171,4 +218,7 @@ class FaceManipulationClassifier:
             face_count=len(boxes),
             faces_analyzed=len(face_tensors),
             model_version=self.model_version,
+            raw_prediction=raw_prediction,
+            per_face_scores=face_scores,
+            supporting_faces=supporting_faces,
         )

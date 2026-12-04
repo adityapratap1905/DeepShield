@@ -1,0 +1,133 @@
+- generic [ref=e3]:
+  - generic [ref=e4]:
+    - banner [ref=e5]:
+      - link "DeepShield" [ref=e6] [cursor=pointer]:
+        - /url: "#hero"
+      - navigation "Main navigation" [ref=e10]:
+        - link "Home" [ref=e11] [cursor=pointer]:
+          - /url: "#hero"
+        - link "Pipelines" [ref=e13] [cursor=pointer]:
+          - /url: "#pipelines"
+        - link "Review tools" [ref=e17] [cursor=pointer]:
+          - /url: "#review-tools"
+        - link "Benchmarks" [ref=e19] [cursor=pointer]:
+          - /url: "#benchmarks"
+        - link "Guidelines" [ref=e21] [cursor=pointer]:
+          - /url: "#guidelines"
+      - generic [ref=e23]:
+        - button "Log in" [ref=e24] [cursor=pointer]
+        - button "Begin Now" [ref=e25] [cursor=pointer]
+    - generic [ref=e26]:
+      - generic [ref=e27]:
+        - generic [ref=e28]: Flutter Mobile Client
+        - generic [aria-hidden] [ref=e29]: Â·
+        - generic [ref=e30]: FastAPI Inference Engine
+        - generic [aria-hidden] [ref=e31]: Â·
+        - generic [ref=e32]: FaceForensics++ C23
+      - heading "Review media. Understand the signals." [level=1] [ref=e33]
+      - paragraph [ref=e34]: DeepShield analyzes photos and videos for potential AI-generation and manipulation signals. Review model estimates alongside the media source and other context.
+      - generic [ref=e35]:
+        - button "Start Today" [ref=e36] [cursor=pointer]
+        - button "Create an account" [ref=e43] [cursor=pointer]
+  - generic [ref=e45]:
+    - generic [ref=e46]:
+      - generic [ref=e47]:
+        - generic [ref=e48]:
+          - generic [ref=e49]: 01. Detection Architecture
+          - generic [aria-hidden] [ref=e50]: Â·
+          - generic [ref=e51]: FastAPI + Pretrained & Custom Weights
+        - heading "Multi-Path Machine Learning Forensics" [level=2] [ref=e52]
+      - paragraph [ref=e53]: DeepShield separates global AI synthesis signals from localized facial manipulation and evaluates video keyframes without requiring heavy temporal motion networks.
+    - generic [ref=e54]:
+      - generic [ref=e55]:
+        - generic [ref=e56]:
+          - generic [ref=e57]: 01. Dual-Model Photo API
+          - heading "Whole-Image & Facial Manipulation" [level=3] [ref=e58]
+          - paragraph [ref=e59]: When a photo is uploaded, the FastAPI service runs a whole-image model for AI-generation signals and a separate model on detected face crops for manipulation signals.
+        - generic [ref=e60]:
+          - generic [ref=e61]: 2 Pretrained Models
+          - generic [ref=e62]: Global + Face ROI
+      - generic [ref=e63]:
+        - generic [ref=e64]:
+          - generic [ref=e65]: 02. Custom Deepfake Detector
+          - heading "FaceForensics++ EfficientNet-B0" [level=3] [ref=e66]
+          - paragraph [ref=e67]: A dedicated FaceForensics++ detector uses a custom-trained EfficientNet-B0 backbone evaluated on C23 compressed face-swap data. It targets blending seams, affine warping, and boundary compression mismatches.
+        - generic [ref=e68]:
+          - generic [ref=e69]: EfficientNet-B0
+          - generic [ref=e70]: Trained on FF++ C23
+      - generic [ref=e71]:
+        - generic [ref=e72]:
+          - generic [ref=e73]: 03. Video Keyframe Averaging
+          - heading "Uniform Frame Sampling Pipeline" [level=3] [ref=e74]
+          - paragraph [ref=e75]: For video uploads, DeepShield samples a few uniform frames, scores each extracted frame with the image detection model, and averages the resulting probabilities. It does not analyze inter-frame motion with a dedicated 3D video model.
+        - generic [ref=e76]:
+          - generic [ref=e77]: Keyframe Averaging
+          - generic [ref=e78]: Low-Latency 2D Pass
+    - generic [ref=e79]:
+      - generic [ref=e83]:
+        - heading "Flutter Mobile Application" [level=4] [ref=e84]
+        - paragraph [ref=e85]: Allows field users to upload photos and videos directly from device storage or camera roll and inspect granular model scores and labels.
+      - generic [ref=e90]:
+        - heading "FastAPI Inference Backend" [level=4] [ref=e91]
+        - paragraph [ref=e92]: Processes incoming media uploads, runs face isolation and frame extraction, and returns structured JSON confidence scores and labels.
+      - generic [ref=e97]:
+        - heading "Auxiliary Flask Web Dashboard" [level=4] [ref=e98]
+        - paragraph [ref=e99]: Includes a separate standalone image model in the repository. Because its training details are undocumented, no accuracy claims are made for it.
+  - generic [ref=e101]:
+    - generic [ref=e102]:
+      - generic [ref=e103]:
+        - generic [ref=e104]:
+          - generic [ref=e105]: 02. Research & Reputation
+          - generic [aria-hidden] [ref=e106]: "?"
+          - generic [ref=e107]: Additional review context
+        - heading "Check the claim and the link" [level=2] [ref=e108]
+      - paragraph [ref=e109]: Media signals are one part of a review. DeepShield can also look up existing publisher reviews and check URLs against a configured threat list.
+    - generic [ref=e110]:
+      - article [ref=e111]:
+        - generic [ref=e116]: Published claim reviews
+        - heading "Find existing coverage" [level=3] [ref=e117]
+        - paragraph [ref=e118]: Search for prior publisher fact-checks, then review the matching claim, rating, and source links. This lookup does not independently verify a claim; no suitable match means no review was found.
+      - article [ref=e119]:
+        - generic [ref=e123]: URL reputation
+        - heading "Check known threat lists" [level=3] [ref=e124]
+        - paragraph [ref=e125]: Check a public URL against the configured Web Risk lists without requesting the destination page. A list match is a warning; no match is not a guarantee that a URL is safe.
+    - paragraph [ref=e126]: Both checks depend on server-configured provider access. The dashboard reports when a check is unavailable.
+  - generic [ref=e128]:
+    - generic [ref=e129]:
+      - generic [ref=e130]:
+        - generic [ref=e131]:
+          - generic [ref=e132]: 03. Empirical Performance
+          - generic [aria-hidden] [ref=e133]: Â·
+          - generic [ref=e134]: Compression & False-Positive Characteristics
+        - heading "FaceForensics++ C23 Evaluation & Limits" [level=2] [ref=e135]
+      - paragraph [ref=e136]: This website does not publish benchmark figures here. Check the project's evaluation reports with their dataset split and model run before interpreting performance.
+    - generic [ref=e137]:
+      - article [ref=e138]:
+        - generic [ref=e139]: 01 · Data separation
+        - heading "Official dataset splits" [level=3] [ref=e140]
+        - paragraph [ref=e141]: The FaceForensics++ preparation pipeline follows the official train, validation, and test splits to keep related source videos together.
+      - article [ref=e142]:
+        - generic [ref=e143]: 02 · Model outputs
+        - heading "Estimates, not probabilities" [level=3] [ref=e144]
+        - paragraph [ref=e145]: Scores summarize model behavior. They are not calibrated probabilities and may not transfer to unfamiliar or heavily compressed media.
+      - article [ref=e146]:
+        - generic [ref=e147]: 03 · Human review
+        - heading "Keep context in the loop" [level=3] [ref=e148]
+        - paragraph [ref=e149]: A low manipulation signal does not establish authenticity. Check provenance and independent evidence before sharing a conclusion.
+  - generic [ref=e152]:
+    - generic [ref=e153]:
+      - generic [ref=e154]: Indicators for Review, Not Definitive Proof
+      - heading "Ready to review the full context in DeepShield?" [level=2] [ref=e158]
+      - paragraph [ref=e159]: Sign in to analyze media, look up published claim reviews, check URLs against configured threat lists, and revisit your history.
+    - generic [ref=e160]:
+      - button "Sign In to Console" [ref=e161] [cursor=pointer]
+      - button "Create Account" [ref=e166] [cursor=pointer]
+  - contentinfo [ref=e170]:
+    - generic [ref=e171]:
+      - generic [ref=e172]:
+        - generic [ref=e175]: DeepShield
+        - generic [aria-hidden] [ref=e176]: Â·
+        - generic [ref=e177]: Media, claims & URL review
+      - generic [ref=e178]:
+        - button "Analyst Login" [ref=e179] [cursor=pointer]
+        - button "Create Account" [ref=e180] [cursor=pointer]

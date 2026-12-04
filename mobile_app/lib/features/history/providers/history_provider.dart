@@ -1,20 +1,21 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../models/history_item_model.dart';
+import '../../../core/network/dio_client.dart';
 import '../data/history_repository.dart';
 
 /// Filter options for history list.
 enum HistoryFilter { all, safe, dangerous }
 
-final historyRepositoryProvider =
-    Provider<HistoryRepository>((_) => HistoryRepository());
+final historyRepositoryProvider = Provider<HistoryRepository>(
+    (_) => HistoryRepository(DioClient.instance.dio));
 
 final historyFilterProvider =
     StateProvider<HistoryFilter>((_) => HistoryFilter.all);
 
 final historySearchProvider = StateProvider<String>((_) => '');
 
-/// Local scan history, filtered by the current screen controls.
+/// Shared account history with local previews, filtered for the history screen.
 final historyProvider =
     FutureProvider.autoDispose<List<HistoryItemModel>>((ref) async {
   final filter = ref.watch(historyFilterProvider);

@@ -27,6 +27,12 @@ DeepShield downloads `deepfake_hybrid_final.onnx` and its external weights from 
 
 The classifier includes synthetic faces as well as face swaps and was evaluated on a particular dataset. It may miss unfamiliar manipulation methods, low-quality faces, and crops the face detector does not find. Its score is not a calibrated probability of a swap or authenticity.
 
+### DeepShield cross-dataset check
+
+On 2026-12-04, `scripts/calibrate_mobile_face_threshold.py` evaluated the active ONNX model through the same YuNet-plus-face-crop path used by the mobile photo endpoint. It used the local official video-separated FF++ C23 validation split to choose candidate cutoffs and the held-out FF++ test split only to report results. At the current `0.50` threshold with a `0.05` review margin (positive signal cutoff `0.55`), test false-positive rate was 0.54% (3/560 real frames), while fake recall was 2.01% (45/2,239 fake frames). A validation-selected candidate targeting 5% false positives produced 6.07% test false positives and 8.26% fake recall; 1,540/2,799 test frames were borderline under its review band. This cross-dataset performance is too weak to promote a new threshold. The active weights remain unchanged, and scores from other domains still require their own representative validation.
+
+The model repository currently distributes the ONNX graph and external ONNX weights, without a PyTorch training checkpoint. The upstream model card also limits its reported evaluation to its own dataset. The local feedback collection and export flow can build reviewed examples, but a replacement model will need a compatible training implementation, more varied labels, and successful held-out evaluation.
+
 ## YuNet face detector
 
 DeepShield uses the `face_detection_yunet_2023mar.onnx` model from [OpenCV Zoo YuNet](https://github.com/opencv/opencv_zoo/tree/47534e27c9851bb1128ccc0102f1145e27f23f98/models/face_detection_yunet), pinned at OpenCV Zoo revision `47534e27c9851bb1128ccc0102f1145e27f23f98`.

@@ -1,414 +1,223 @@
-﻿import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  Infinity,
-  ChevronDown,
-  Menu,
-  X,
-  Scan,
-  Layers,
-  Cpu,
-  Video,
-  Smartphone,
-  Server,
-  AlertTriangle,
-  CheckCircle2,
+  ArrowDownRight,
   ArrowRight,
-  Lock
+  Check,
+  FileSearch,
+  Image as ImageIcon,
+  Infinity,
+  Menu,
+  ScanLine,
+  Search,
+  ShieldAlert,
+  Video,
+  X,
 } from 'lucide-react';
 import { AppView, UserProfile } from '../types/forensics';
-import { BG_VIDEO } from '../data/siteConfig';
+import reviewDeskPhoto from '../assets/editorial-review-desk.webp';
 
 interface LandingPageProps {
   currentUser: UserProfile | null;
   onNavigateView: (view: AppView) => void;
 }
 
-export const LandingPage: React.FC<LandingPageProps> = ({
-  currentUser,
-  onNavigateView
-}) => {
-  const [menuOpen, setMenuOpen] = useState(false);
+const navLinks = [
+  { label: 'Methods', href: '#pipelines' },
+  { label: 'Review tools', href: '#review-tools' },
+  { label: 'Model limits', href: '#benchmarks' },
+  { label: 'Guidelines', href: '#guidelines' },
+];
 
-  const navLinks = [
-    { label: 'Home', href: '#hero', active: true },
-    { label: 'Pipelines', href: '#pipelines', dropdown: true },
-    { label: 'Benchmarks', href: '#benchmarks' },
-    { label: 'Guidelines', href: '#guidelines' }
-  ];
+const reviewPaths = [
+  { index: '01', label: 'MEDIA', title: 'Photo & video', icon: ScanLine, note: 'Inspect image and video signals.' },
+  { index: '02', label: 'CONTEXT', title: 'Claim reviews', icon: FileSearch, note: 'Find matching publisher sources.' },
+  { index: '03', label: 'REPUTATION', title: 'Public URLs', icon: ShieldAlert, note: 'Check configured threat lists.' },
+];
+
+export const LandingPage: React.FC<LandingPageProps> = ({ currentUser, onNavigateView }) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const enterWorkspace = () => onNavigateView(currentUser ? 'dashboard' : 'login');
+  const createAccount = () => onNavigateView('signup');
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [menuOpen]);
 
   return (
-    <div className="w-full min-h-screen bg-black text-white selection:bg-white selection:text-black">
-      {/* ============================================================ */}
-      {/* 1. FULL-SCREEN LIQUID GLASS VIDEO HERO */}
-      {/* ============================================================ */}
-      <div id="hero" className="relative w-full h-screen overflow-hidden">
-        {/* Looping Background Video */}
-        <video
-          className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
-          autoPlay
-          muted
-          loop
-          playsInline
-          src={BG_VIDEO}
-        />
-
-        {/* Solid Dark Contrast Scrims (Zero Gradients) */}
-        <div className="absolute inset-0 bg-black/50 z-10 pointer-events-none" />
-        <div className="absolute inset-0 bg-black/25 z-10 pointer-events-none" />
-
-        {/* Top Navbar */}
-        <header className="absolute top-0 left-0 right-0 z-20 flex items-center justify-between gap-8 px-5 sm:px-8 py-5">
-          {/* Zone 1: Brand Wordmark */}
-          <a
-            href="#hero"
-            className="flex items-center gap-2 text-white font-medium text-base whitespace-nowrap shrink-0"
-          >
-            <Infinity size={22} strokeWidth={1.5} />
+    <div className="marketing-theme landing-page min-h-screen">
+      <header className="landing-header sticky top-0 z-40">
+        <div className="landing-container flex items-center justify-between gap-5 py-4">
+          <a href="#hero" className="landing-wordmark" aria-label="DeepShield home">
+            <span className="landing-mark"><Infinity size={19} strokeWidth={1.8} /></span>
             <span>DeepShield</span>
           </a>
 
-          {/* Zone 2: Center Nav Pill */}
-          <nav className="hidden md:flex liquid-glass items-center gap-1 rounded-xl px-2 py-2">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className={`flex items-center gap-0.5 px-3 py-1.5 rounded-md text-sm transition-colors whitespace-nowrap shrink-0 ${
-                  link.active
-                    ? 'bg-white/15 text-white'
-                    : 'text-white/70 hover:text-white'
-                }`}
-              >
-                <span>{link.label}</span>
-                {link.dropdown && <ChevronDown size={13} className="mt-px" />}
-              </a>
-            ))}
+          <nav aria-label="Main navigation" className="landing-nav hidden items-center gap-1 md:flex">
+            {navLinks.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}
           </nav>
 
-          {/* Zone 3: Right Auth / Dashboard CTAs */}
-          <div className="hidden md:flex items-center gap-3 shrink-0">
-            {currentUser ? (
-              <button
-                onClick={() => onNavigateView('dashboard')}
-                className="bg-white text-black text-sm font-medium px-4 py-2.5 rounded-full hover:bg-white/90 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-              >
-                Open Dashboard ({currentUser.name.split(' ')[0]})
-              </button>
-            ) : (
-              <>
-                <button
-                  onClick={() => onNavigateView('login')}
-                  className="liquid-glass text-white text-sm font-medium px-4 py-2.5 rounded-full hover:bg-white/5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  Log in
-                </button>
-                <button
-                  onClick={() => onNavigateView('signup')}
-                  className="bg-white text-black text-sm font-medium px-4 py-2.5 rounded-full hover:bg-white/90 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  Begin Now
-                </button>
-              </>
-            )}
+          <div className="hidden items-center gap-5 md:flex">
+            {currentUser ? <button type="button" onClick={enterWorkspace} className="landing-header-link">Open workspace</button> : <>
+              <button type="button" onClick={() => onNavigateView('login')} className="landing-header-link">Sign in</button>
+              <button type="button" onClick={createAccount} className="landing-small-cta">Create account <ArrowRight size={14} /></button>
+            </>}
           </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="md:hidden liquid-glass text-white p-2 rounded-lg cursor-pointer"
-            aria-label="Toggle Menu"
-          >
-            {menuOpen ? <X size={18} /> : <Menu size={18} />}
+          <button ref={menuButtonRef} type="button" onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen} aria-controls="mobile-navigation" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} className="landing-menu-button md:hidden">
+            {menuOpen ? <X size={19} /> : <Menu size={19} />}
           </button>
-        </header>
-
-        {/* Mobile Dropdown Menu */}
-        {menuOpen && (
-          <div className="absolute top-[72px] left-4 right-4 z-30 md:hidden liquid-glass-card rounded-2xl p-4 flex flex-col gap-1">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-between w-full px-4 py-3 rounded-lg text-sm text-white/80 hover:text-white hover:bg-white/10 transition-colors"
-              >
-                <span>{link.label}</span>
-                {link.dropdown && <ChevronDown size={13} className="mt-px" />}
-              </a>
-            ))}
-            <div className="flex gap-2 mt-2 pt-3 border-t border-white/10">
-              <button
-                onClick={() => {
-                  setMenuOpen(false);
-                  onNavigateView('login');
-                }}
-                className="flex-1 liquid-glass text-white text-sm font-medium px-4 py-2.5 rounded-full hover:bg-white/5 transition-colors cursor-pointer"
-              >
-                Log in
-              </button>
-              <button
-                onClick={() => {
-                  setMenuOpen(false);
-                  onNavigateView('signup');
-                }}
-                className="flex-1 bg-white text-black text-sm font-medium px-4 py-2.5 rounded-full hover:bg-white/90 transition-colors cursor-pointer"
-              >
-                Begin Now
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Hero Content (Bottom-Left) */}
-        <div className="absolute bottom-0 left-0 z-20 px-6 sm:px-12 pb-10 sm:pb-16 max-w-2xl">
-          <div className="flex items-center gap-2 text-xs text-white/70 mb-3">
-            <span>Flutter Mobile Client</span>
-            <span aria-hidden="true">Â·</span>
-            <span>FastAPI Inference Engine</span>
-            <span aria-hidden="true">Â·</span>
-            <span>FaceForensics++ C23</span>
-          </div>
-
-          <h1 className="text-white text-4xl sm:text-5xl lg:text-6xl font-medium leading-tight tracking-tight mb-4 text-balance">
-            Review media. Understand the signals.
-          </h1>
-
-          <p className="text-white/60 text-sm sm:text-base leading-relaxed mb-7 max-w-md">
-            DeepShield analyzes photos and videos for potential AI-generation and manipulation signals. Review model estimates alongside the media source and other context.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              onClick={() => onNavigateView(currentUser ? 'dashboard' : 'login')}
-              className="bg-white text-black text-sm sm:text-base font-medium px-6 sm:px-7 py-3 rounded-full hover:bg-white/90 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
-            >
-              <Scan size={17} />
-              <span>Start Today</span>
-            </button>
-            <button
-              onClick={() => onNavigateView(currentUser ? 'dashboard' : 'signup')}
-              className="liquid-glass text-white text-sm sm:text-base font-medium px-6 sm:px-7 py-3 rounded-full hover:bg-white/5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-            >
-              Create an account
-            </button>
-          </div>
         </div>
-      </div>
-
-      {/* ============================================================ */}
-      {/* 2. MULTI-MODEL ARCHITECTURE & PIPELINES */}
-      {/* ============================================================ */}
-      <section id="pipelines" className="py-20 px-6 sm:px-12 bg-neutral-950 border-t border-white/10">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 pb-6 border-b border-white/10">
-            <div>
-              <div className="flex items-center gap-2 text-xs text-white/50 mb-2">
-                <span>01. Detection Architecture</span>
-                <span aria-hidden="true">Â·</span>
-                <span>FastAPI + Pretrained &amp; Custom Weights</span>
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-                Multi-Path Machine Learning Forensics
-              </h2>
-            </div>
-            <p className="text-sm text-white/60 max-w-md leading-relaxed">
-              DeepShield separates global AI synthesis signals from localized facial manipulation and evaluates video keyframes without requiring heavy temporal motion networks.
-            </p>
+        <nav id="mobile-navigation" aria-label="Mobile navigation" className={`${menuOpen ? 'grid' : 'hidden'} landing-mobile-nav gap-1 md:hidden`}>
+          {navLinks.map((link) => <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>{link.label}</a>)}
+          <div className="mt-2 grid grid-cols-2 gap-2 border-t border-[var(--landing-line)] pt-3">
+            {currentUser ? <button type="button" onClick={() => { setMenuOpen(false); enterWorkspace(); }} className="landing-small-cta col-span-2 justify-center">Open workspace <ArrowRight size={14} /></button> : <>
+              <button type="button" onClick={() => { setMenuOpen(false); onNavigateView('login'); }} className="landing-mobile-secondary">Sign in</button>
+              <button type="button" onClick={() => { setMenuOpen(false); createAccount(); }} className="landing-small-cta justify-center">Create account</button>
+            </>}
           </div>
+        </nav>
+      </header>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Path 1 */}
-            <div className="liquid-glass rounded-2xl p-6 border border-white/15 flex flex-col justify-between">
-              <div>
-                <div className="text-xs text-white/50 mb-2">01. Dual-Model Photo API</div>
-                <h3 className="text-lg font-semibold text-white mb-2">
-                  Whole-Image &amp; Facial Manipulation
-                </h3>
-                <p className="text-sm text-white/65 leading-relaxed mb-6">
-                  When a photo is uploaded, the FastAPI service runs a whole-image model for AI-generation signals and a separate model on detected face crops for manipulation signals.
-                </p>
+      <main>
+        <section id="hero" className="editorial-hero">
+          <div className="landing-container hero-layout">
+            <div className="editorial-copy order-1 lg:order-2">
+              <p className="landing-kicker"><span className="kicker-line" /> Media integrity workspace <span className="kicker-index">01 / 04</span></p>
+              <h1>Review the signal.<br /><em>Keep the context.</em></h1>
+              <p className="editorial-lede">Analyze image and video signals, find published claim reviews, and check public URLs—all in one careful review workflow.</p>
+              <div className="editorial-actions">
+                <button type="button" onClick={enterWorkspace} className="landing-primary-cta">{currentUser ? 'Open workspace' : 'Start a review'} <ArrowRight size={17} /></button>
+                {!currentUser && <button type="button" onClick={createAccount} className="landing-text-cta">Create an account <ArrowDownRight size={17} /></button>}
               </div>
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-white/50">
-                <span>2 Pretrained Models</span>
-                <span>Global + Face ROI</span>
+              <div className="hero-capabilities" aria-label="Review capabilities">
+                <span><Check size={14} /> Image + video</span>
+                <span><Check size={14} /> Claims + sources</span>
+                <span><Check size={14} /> URL reputation</span>
               </div>
             </div>
 
-            {/* Path 2 */}
-            <div className="liquid-glass rounded-2xl p-6 border border-white/15 flex flex-col justify-between">
-              <div>
-                <div className="text-xs text-white/50 mb-2">02. Custom Deepfake Detector</div>
-                <h3 className="text-lg font-semibold text-white mb-2">
-                  FaceForensics++ EfficientNet-B0
-                </h3>
-                <p className="text-sm text-white/65 leading-relaxed mb-6">
-                  A dedicated FaceForensics++ detector uses a custom-trained EfficientNet-B0 backbone evaluated on C23 compressed face-swap data. It targets blending seams, affine warping, and boundary compression mismatches.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-white/50">
-                <span>EfficientNet-B0</span>
-                <span>Trained on FF++ C23</span>
-              </div>
-            </div>
+            <figure className="editorial-photo-panel order-2 lg:order-1">
+              <img src={reviewDeskPhoto} alt="An analyst reviews a printed photograph and source notes at a media desk" className="editorial-photo" />
+              <div className="editorial-photo-shade" />
+              <figcaption className="editorial-photo-caption">
+                <span>FIELD NOTE / 01</span>
+                <span>Pause at the source.</span>
+              </figcaption>
+              <span className="photo-corner-mark" aria-hidden="true">DS—01</span>
+            </figure>
+          </div>
+        </section>
 
-            {/* Path 3 */}
-            <div className="liquid-glass rounded-2xl p-6 border border-white/15 flex flex-col justify-between">
-              <div>
-                <div className="text-xs text-white/50 mb-2">03. Video Keyframe Averaging</div>
-                <h3 className="text-lg font-semibold text-white mb-2">
-                  Uniform Frame Sampling Pipeline
-                </h3>
-                <p className="text-sm text-white/65 leading-relaxed mb-6">
-                  For video uploads, DeepShield samples a few uniform frames, scores each extracted frame with the image detection model, and averages the resulting probabilities. It does not analyze inter-frame motion with a dedicated 3D video model.
-                </p>
-              </div>
-              <div className="pt-4 border-t border-white/10 flex items-center justify-between text-xs text-white/50">
-                <span>Keyframe Averaging</span>
-                <span>Low-Latency 2D Pass</span>
-              </div>
+        <section id="review-tools" className="review-path-section">
+          <div className="landing-container">
+            <div className="review-path-intro">
+              <div><p className="section-kicker">Start with the material</p><h2>One workspace. Three ways in.</h2></div>
+              <p>Choose a path to continue in your review workspace.</p>
+            </div>
+            <div className="review-path-grid">
+              {reviewPaths.map(({ index, label, title, icon: Icon, note }) => (
+                <button type="button" key={index} onClick={enterWorkspace} className="review-path-link">
+                  <span className="review-path-top"><span>{index} / {label}</span><Icon size={18} strokeWidth={1.7} /></span>
+                  <span className="review-path-title">{title}<ArrowRight size={17} /></span>
+                  <span className="review-path-note">{note}</span>
+                </button>
+              ))}
             </div>
           </div>
+        </section>
 
-          {/* System Components Row */}
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="liquid-glass-subtle rounded-xl p-5 border border-white/10 flex items-start gap-3.5">
-              <Smartphone size={20} className="text-white/80 shrink-0 mt-0.5" />
-              <div>
-                <h4 className="text-sm font-semibold text-white">Flutter Mobile Application</h4>
-                <p className="text-xs text-white/60 leading-relaxed mt-1">
-                  Allows field users to upload photos and videos directly from device storage or camera roll and inspect granular model scores and labels.
-                </p>
-              </div>
+        <section id="pipelines" className="method-section">
+          <div className="landing-container">
+            <div className="method-heading">
+              <div><p className="section-kicker">How the review is organized</p><h2>Different media needs<br />different checks.</h2></div>
+              <p>DeepShield keeps analysis paths distinct and reports readiness from the connected backend. A result is easier to interpret when you know what produced it.</p>
             </div>
-
-            <div className="liquid-glass-subtle rounded-xl p-5 border border-white/10 flex items-start gap-3.5">
-              <Server size={20} className="text-white/80 shrink-0 mt-0.5" />
-              <div>
-                <h4 className="text-sm font-semibold text-white">FastAPI Inference Backend</h4>
-                <p className="text-xs text-white/60 leading-relaxed mt-1">
-                  Processes incoming media uploads, runs face isolation and frame extraction, and returns structured JSON confidence scores and labels.
-                </p>
-              </div>
-            </div>
-
-            <div className="liquid-glass-subtle rounded-xl p-5 border border-white/10 flex items-start gap-3.5">
-              <Cpu size={20} className="text-white/80 shrink-0 mt-0.5" />
-              <div>
-                <h4 className="text-sm font-semibold text-white">Auxiliary Flask Web Dashboard</h4>
-                <p className="text-xs text-white/60 leading-relaxed mt-1">
-                  Includes a separate standalone image model in the repository. Because its training details are undocumented, no accuracy claims are made for it.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================ */}
-      {/* 3. FACEFORENSICS++ C23 BENCHMARK EVALUATION */}
-      {/* ============================================================ */}
-      <section id="benchmarks" className="py-20 px-6 sm:px-12 bg-black border-t border-white/10">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 pb-6 border-b border-white/10">
-            <div>
-              <div className="flex items-center gap-2 text-xs text-white/50 mb-2">
-                <span>02. Empirical Performance</span>
-                <span aria-hidden="true">Â·</span>
-                <span>Compression &amp; False-Positive Characteristics</span>
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-                FaceForensics++ C23 Evaluation &amp; Limits
-              </h2>
-            </div>
-            <p className="text-sm text-white/60 max-w-md leading-relaxed">
-              This website does not publish benchmark figures here. Check the project's evaluation reports with their dataset split and model run before interpreting performance.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-            <article className="liquid-glass-subtle rounded-2xl border border-white/10 p-5">
-              <div className="text-xs text-white/50 mb-2">01 · Data separation</div>
-              <h3 className="text-base font-semibold text-white mb-2">Official dataset splits</h3>
-              <p className="text-xs text-white/60 leading-relaxed">The FaceForensics++ preparation pipeline follows the official train, validation, and test splits to keep related source videos together.</p>
-            </article>
-            <article className="liquid-glass-subtle rounded-2xl border border-white/10 p-5">
-              <div className="text-xs text-white/50 mb-2">02 · Model outputs</div>
-              <h3 className="text-base font-semibold text-white mb-2">Estimates, not probabilities</h3>
-              <p className="text-xs text-white/60 leading-relaxed">Scores summarize model behavior. They are not calibrated probabilities and may not transfer to unfamiliar or heavily compressed media.</p>
-            </article>
-            <article className="liquid-glass-subtle rounded-2xl border border-white/10 p-5">
-              <div className="text-xs text-white/50 mb-2">03 · Human review</div>
-              <h3 className="text-base font-semibold text-white mb-2">Keep context in the loop</h3>
-              <p className="text-xs text-white/60 leading-relaxed">A low manipulation signal does not establish authenticity. Check provenance and independent evidence before sharing a conclusion.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================ */}
-      {/* 4. FORENSIC GUIDELINES & CALL TO ACTION */}
-      {/* ============================================================ */}
-      <section id="guidelines" className="py-20 px-6 sm:px-12 bg-neutral-950 border-t border-white/10">
-        <div className="max-w-5xl mx-auto">
-          <div className="liquid-glass rounded-2xl p-8 sm:p-10 border border-white/15 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-            <div className="space-y-3 max-w-xl">
-              <div className="flex items-center gap-2 text-xs text-amber-300">
-                <AlertTriangle size={15} />
-                <span>Indicators for Review, Not Definitive Proof</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
-                Ready to Inspect Media in the DeepShield Console?
-              </h2>
-              <p className="text-sm text-white/65 leading-relaxed">
-                Sign in to upload media, receive estimates from the configured DeepShield services, and review your scan history in this browser.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <button
-                onClick={() => onNavigateView('login')}
-                className="bg-white text-black text-sm font-semibold px-6 py-3 rounded-full hover:bg-white/90 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
-              >
-                <Lock size={15} />
-                <span>Sign In to Console</span>
-              </button>
-              <button
-                onClick={() => onNavigateView('signup')}
-                className="liquid-glass text-white text-sm font-medium px-6 py-3 rounded-full hover:bg-white/10 transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0"
-              >
-                <span>Create Account</span>
-                <ArrowRight size={15} />
-              </button>
+            <div className="method-grid">
+              <article className="method-card method-card-photo">
+                <span className="method-index">01</span>
+                <span className="method-icon"><ImageIcon size={21} strokeWidth={1.7} /></span>
+                <p className="method-label">Photo signals</p>
+                <h3>Whole image plus face crops</h3>
+                <p className="method-description">The photo route checks whole-image AI-generation signals and separately analyzes detected face crops for manipulation signals.</p>
+              </article>
+              <article className="method-card method-card-model">
+                <span className="method-index">02</span>
+                <span className="method-icon"><ScanLine size={21} strokeWidth={1.7} /></span>
+                <p className="method-label">Custom image model</p>
+                <h3>FaceForensics++ EfficientNet-B0</h3>
+                <p className="method-description">A separate detector uses the configured trained artifact. It is not the same model as the photo-signals route.</p>
+              </article>
+              <article className="method-card method-card-video">
+                <span className="method-index">03</span>
+                <span className="method-icon"><Video size={21} strokeWidth={1.7} /></span>
+                <p className="method-label">Video estimate</p>
+                <h3>Sampled frame review</h3>
+                <p className="method-description">The video route samples frames and aggregates image scores; it does not use a temporal motion model.</p>
+              </article>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ============================================================ */}
-      {/* FOOTER */}
-      {/* ============================================================ */}
-      <footer className="py-10 px-6 sm:px-12 bg-black border-t border-white/10 text-xs text-white/50">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-white">
-            <Infinity size={18} strokeWidth={1.5} />
-            <span className="font-semibold">DeepShield</span>
-            <span className="text-white/30" aria-hidden="true">Â·</span>
-            <span className="text-white/50">Photo &amp; video media review</span>
+        <section className="context-section">
+          <div className="landing-container context-layout">
+            <div className="context-copy">
+              <p className="section-kicker">More context for the reviewer</p>
+              <h2>One file is rarely the whole story.</h2>
+              <p>Use published references and reputation data as separate context alongside media signals.</p>
+            </div>
+            <div className="context-list">
+              <article className="context-item">
+                <span className="context-item-index">A</span>
+                <div><Search size={18} strokeWidth={1.7} /><h3>Published claim reviews</h3><p>Searches prior publisher fact-checks and returns matching wording, ratings, and citations. It does not independently verify a claim.</p></div>
+                <button type="button" onClick={enterWorkspace} aria-label="Open claim reviews in workspace"><ArrowRight size={18} /></button>
+              </article>
+              <article className="context-item">
+                <span className="context-item-index">B</span>
+                <div><ShieldAlert size={18} strokeWidth={1.7} /><h3>URL threat-list lookup</h3><p>Checks a submitted public URL against configured threat lists. A match is a warning; no match is not a safety guarantee.</p></div>
+                <button type="button" onClick={enterWorkspace} aria-label="Open URL review in workspace"><ArrowRight size={18} /></button>
+              </article>
+              <p className="provider-note">These checks require server-configured providers. An unavailable service is shown as unavailable.</p>
+            </div>
           </div>
-          <div className="flex items-center gap-6">
-            <button
-              onClick={() => onNavigateView('login')}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              Analyst Login
-            </button>
-            <button
-              onClick={() => onNavigateView('signup')}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              Create Account
-            </button>
+        </section>
+
+        <section id="benchmarks" className="limits-section">
+          <div className="landing-container limits-layout">
+            <div className="limits-heading">
+              <p className="section-kicker">Model notes</p>
+              <h2>A score is a signal.<br /><em>Not a verdict.</em></h2>
+              <p>The workspace reports live model readiness and the outputs returned for each submitted item. Scores are not calibrated probabilities or proof of authenticity.</p>
+            </div>
+            <div className="limits-list">
+              <article><span>01</span><div><h3>Model availability</h3><p>Results depend on the configured service and the submitted media.</p></div></article>
+              <article><span>02</span><div><h3>Dataset limits</h3><p>Performance on known datasets may not transfer to unfamiliar media.</p></div></article>
+              <article><span>03</span><div><h3>Independent context</h3><p>Compare outputs with sources, provenance, and other evidence.</p></div></article>
+            </div>
           </div>
+        </section>
+
+        <section id="guidelines" className="guidelines-section">
+          <div className="landing-container guidelines-content">
+            <div><p className="section-kicker">Review, then verify</p><h2>Let signals start the conversation.</h2><p>Use model outputs to guide a closer look. Check source context and independent evidence before acting on a conclusion.</p></div>
+            <button type="button" onClick={enterWorkspace} className="landing-primary-cta">Open the workspace <ArrowRight size={17} /></button>
+          </div>
+        </section>
+      </main>
+
+      <footer className="landing-footer">
+        <div className="landing-container footer-content">
+          <a href="#hero" className="landing-wordmark"><span className="landing-mark"><Infinity size={18} /></span><span>DeepShield</span></a>
+          <span>Media, claims, and URL review</span>
+          <button type="button" onClick={() => onNavigateView('login')}>Analyst sign in <ArrowRight size={14} /></button>
         </div>
       </footer>
     </div>

@@ -244,15 +244,27 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                                 : AppColors.dangerLight),
                       ),
                       onDismissed: (_) async {
-                        await ref
-                            .read(historyRepositoryProvider)
-                            .deleteHistoryItem(item.id);
-                        ref.invalidate(historyProvider);
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                                content: Text('Scan removed from history.')),
-                          );
+                        try {
+                          await ref
+                              .read(historyRepositoryProvider)
+                              .deleteHistoryItem(item.id);
+                          ref.invalidate(historyProvider);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content: Text('Scan removed from history.')),
+                            );
+                          }
+                        } catch (_) {
+                          ref.invalidate(historyProvider);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                    'Could not delete the scan from your account history.'),
+                              ),
+                            );
+                          }
                         }
                       },
                       child: GestureDetector(
@@ -287,7 +299,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Clear scan history?'),
         content: const Text(
-          'This removes scan results and small previews saved on this device. The original photos are not copied into history.',
+          'This removes saved analysis records from your account and this device. The original photos are not copied into history.',
         ),
         actions: [
           TextButton(
@@ -303,8 +315,19 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     );
     if (confirmed != true || !mounted) return;
 
-    await ref.read(historyRepositoryProvider).clearAllHistory();
-    ref.invalidate(historyProvider);
+    try {
+      await ref.read(historyRepositoryProvider).clearAllHistory();
+      ref.invalidate(historyProvider);
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content:
+                Text('Could not clear your account history. Please try again.'),
+          ),
+        );
+      }
+    }
   }
 }
 
@@ -355,7 +378,8 @@ class _HistoryCard extends StatelessWidget {
     final facePrediction = extraData['face_manipulation_prediction'];
     final hasSignal = aiPrediction == 'ai_generated' ||
         facePrediction == 'face_manipulation_signal';
-    final hasNoFace = facePrediction == 'no_face_detected';
+    final hasInconclusiveFace = facePrediction == 'no_face_detected' ||
+        facePrediction == 'face_manipulation_inconclusive';
     final hasNoSignals = aiPrediction == 'no_ai_generation_signal' &&
         facePrediction == 'no_face_manipulation_signal';
 
@@ -363,7 +387,7 @@ class _HistoryCard extends StatelessWidget {
         ? 'Demo'
         : hasSignal
             ? 'Signal found'
-            : hasNoFace
+            : hasInconclusiveFace
                 ? 'Inconclusive'
                 : hasNoSignals
                     ? 'No strong signal'
@@ -372,7 +396,7 @@ class _HistoryCard extends StatelessWidget {
         ? (isDark ? AppColors.textTertiaryDark : AppColors.textTertiaryLight)
         : hasSignal
             ? (isDark ? AppColors.danger : AppColors.dangerLight)
-            : hasNoFace
+            : hasInconclusiveFace
                 ? (isDark ? AppColors.warning : AppColors.warningLight)
                 : hasNoSignals
                     ? (isDark ? AppColors.success : AppColors.successLight)
@@ -384,7 +408,8 @@ class _HistoryCard extends StatelessWidget {
   (String, Color) get _videoStatus {
     final rawExtraData = item.resultData?['extra_data'];
     final extraData = rawExtraData is Map ? rawExtraData : const {};
-    final prediction = extraData['prediction'];
+    final prediction =
+        extraData['prediction'] ?? item.resultData?['prediction'];
     if (prediction == 'FAKE') {
       return (
         'Signal found',
@@ -404,6 +429,19 @@ class _HistoryCard extends StatelessWidget {
   }
 
   Widget _statusBadge() {
+    if (item.scanType == ScanType.url) {
+      final verdict = item.resultData?['verdict'] as String?;
+      final matched = verdict == 'listed_threat';
+      final color = matched
+          ? (isDark ? AppColors.danger : AppColors.dangerLight)
+          : (isDark
+              ? AppColors.textSecondaryDark
+              : AppColors.textSecondaryLight);
+      return DSBadge(
+        label: matched ? 'THREAT LIST MATCH' : 'NO LIST MATCH',
+        color: color,
+      );
+    }
     if (item.scanType == ScanType.video) {
       final (label, color) = _videoStatus;
       return Container(

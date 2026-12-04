@@ -33,13 +33,19 @@ class HistoryItemModel extends Equatable {
         threatLevel:
             threatLevelFromString(json['threat_level'] as String? ?? 'safe'),
         isSafe: json['is_safe'] as bool? ?? true,
-        scannedAt: DateTime.tryParse(json['scanned_at'] as String? ?? '') ??
+        scannedAt: DateTime.tryParse(
+              json['scanned_at'] as String? ??
+                  json['created_at'] as String? ??
+                  '',
+            ) ??
             DateTime.now(),
         confidenceScore: (json['confidence_score'] as num?)?.toDouble() ?? 0.0,
         thumbnailPath: json['thumbnail_path'] as String?,
         resultData: json['result_data'] is Map
             ? Map<String, dynamic>.from(json['result_data'] as Map)
-            : null,
+            : json['result'] is Map
+                ? Map<String, dynamic>.from(json['result'] as Map)
+                : null,
       );
 
   /// Build from full ScanResultModel

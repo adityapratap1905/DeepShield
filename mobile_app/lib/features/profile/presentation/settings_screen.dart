@@ -10,6 +10,7 @@ import '../../../core/widgets/ds_aurora_background.dart';
 import '../../../core/widgets/ds_card.dart';
 import '../../../routes/app_router.dart';
 import '../../history/data/history_repository.dart';
+import '../../history/providers/history_provider.dart';
 import '../../social/data/social_repository.dart';
 import '../data/profile_repository.dart';
 import 'profile_preferences_panel.dart';
@@ -97,7 +98,7 @@ class SettingsScreen extends ConsumerWidget {
                   builder: (dialogContext) => AlertDialog(
                     title: const Text('Clear scan history?'),
                     content: const Text(
-                      'This removes saved scan records and thumbnails from this device.',
+                      'This removes your saved analysis history from your account and this device.',
                     ),
                     actions: [
                       TextButton(
@@ -112,12 +113,24 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 );
                 if (confirmed != true) return;
-                await HistoryRepository().clearAllHistory();
-                ref.invalidate(profileProvider);
-                if (!context.mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Scan history cleared.')),
-                );
+                try {
+                  await HistoryRepository(DioClient.instance.dio)
+                      .clearAllHistory();
+                  ref.invalidate(historyProvider);
+                  ref.invalidate(profileProvider);
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Scan history cleared.')),
+                  );
+                } catch (_) {
+                  if (!context.mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                          'Could not clear account history. Please try again.'),
+                    ),
+                  );
+                }
               },
               padding: const EdgeInsets.all(16),
               child: Row(
@@ -133,7 +146,7 @@ class SettingsScreen extends ConsumerWidget {
                                 color: textPrimary,
                                 fontWeight: FontWeight.w600)),
                         const SizedBox(height: 4),
-                        Text('Removes saved scans from this device',
+                        Text('Removes saved scans from your account',
                             style:
                                 TextStyle(color: textSecondary, fontSize: 12)),
                       ],

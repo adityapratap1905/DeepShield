@@ -1,0 +1,109 @@
+- generic [ref=f4e3]:
+  - banner [ref=f4e4]:
+    - generic [ref=f4e5]:
+      - link "DeepShield home" [ref=f4e6] [cursor=pointer]:
+        - /url: "#hero"
+        - text: DeepShield
+      - button "Close navigation menu" [expanded] [active] [ref=f4e162]
+    - navigation "Mobile navigation" [ref=f4e166]:
+      - link "How it works" [ref=f4e167] [cursor=pointer]:
+        - /url: "#pipelines"
+      - link "Review tools" [ref=f4e168] [cursor=pointer]:
+        - /url: "#review-tools"
+      - link "Model notes" [ref=f4e169] [cursor=pointer]:
+        - /url: "#benchmarks"
+      - link "Guidelines" [ref=f4e170] [cursor=pointer]:
+        - /url: "#guidelines"
+      - generic [ref=f4e171]:
+        - button "Sign in" [ref=f4e172]
+        - button "Create account" [ref=f4e173]
+  - main [ref=f4e12]:
+    - generic [ref=f4e14]:
+      - generic [ref=f4e15]:
+        - generic [ref=f4e16]: MEDIA INTEGRITY WORKSPACE
+        - heading "Review the media. Follow the evidence." [level=1] [ref=f4e18]: Review the media.Follow the evidence.
+        - paragraph [ref=f4e19]: Bring media signals, published claim reviews, and URL reputation checks into one careful review workflow.
+        - generic [ref=f4e20]:
+          - button "Open review workspace" [ref=f4e21]
+          - button "Create an account" [ref=f4e24]
+        - generic [ref=f4e25]:
+          - generic [ref=f4e26]: Real backend results
+          - generic [ref=f4e29]: Account-based history
+          - generic [ref=f4e32]: Clear service status
+      - generic [ref=f4e37]:
+        - generic [ref=f4e38]:
+          - generic [ref=f4e39]:
+            - generic [ref=f4e40]: Your review desk
+            - generic [ref=f4e41]: Choose a starting point
+          - generic [ref=f4e42]: Workspace
+        - generic [ref=f4e45]:
+          - button "Analyze photo or video Review AI-generation and manipulation signals." [ref=f4e46]:
+            - generic [ref=f4e53]:
+              - generic [ref=f4e54]: Analyze photo or video
+              - generic [ref=f4e55]: Review AI-generation and manipulation signals.
+          - generic [ref=f4e58]:
+            - button "Find claim reviews See matching publisher sources." [ref=f4e59]:
+              - generic [ref=f4e66]: Find claim reviews
+              - generic [ref=f4e67]: See matching publisher sources.
+            - button "Check a URL Look for known threat-list matches." [ref=f4e68]:
+              - generic [ref=f4e72]: Check a URL
+              - generic [ref=f4e73]: Look for known threat-list matches.
+        - generic [ref=f4e74]: Checks run only after you submit. Results depend on model availability and configured provider access.
+    - generic [ref=f4e78]:
+      - generic [ref=f4e79]:
+        - generic [ref=f4e80]: One workspace, distinct methods
+        - heading "A useful result starts with knowing what was checked." [level=2] [ref=f4e81]
+        - paragraph [ref=f4e82]: DeepShield keeps its media analysis paths separate and reports readiness from the connected backend.
+      - generic [ref=f4e83]:
+        - article [ref=f4e84]:
+          - paragraph [ref=f4e90]: Photo signals
+          - heading "Whole image plus face crops" [level=3] [ref=f4e91]
+          - paragraph [ref=f4e92]: The photo route checks whole-image AI-generation signals and separately analyzes detected face crops for manipulation signals.
+        - article [ref=f4e93]:
+          - paragraph [ref=f4e100]: Custom image model
+          - heading "FaceForensics++ EfficientNet-B0" [level=3] [ref=f4e101]
+          - paragraph [ref=f4e102]: A separate detector uses the configured trained artifact. It is not the same model as the photo-signals route.
+        - article [ref=f4e103]:
+          - paragraph [ref=f4e108]: Video estimate
+          - heading "Sampled frame review" [level=3] [ref=f4e109]
+          - paragraph [ref=f4e110]: The video route samples frames and aggregates image scores; it does not use a temporal motion model.
+    - generic [ref=f4e112]:
+      - generic [ref=f4e113]:
+        - generic [ref=f4e114]: More context for your review
+        - heading "Look beyond the file." [level=2] [ref=f4e115]
+        - paragraph [ref=f4e116]: Use published references and reputation data as separate context alongside media signals.
+      - generic [ref=f4e117]:
+        - article [ref=f4e118]:
+          - heading "Published claim reviews" [level=3] [ref=f4e122]
+          - paragraph [ref=f4e123]: Searches prior publisher fact-checks and returns matching wording, ratings, and citations. It does not independently verify a claim.
+        - article [ref=f4e124]:
+          - heading "URL threat-list lookup" [level=3] [ref=f4e127]
+          - paragraph [ref=f4e128]: Checks a submitted public URL against configured threat lists. A list match is a warning; no match is not a safety guarantee.
+        - paragraph [ref=f4e129]: These checks require server-configured providers. DeepShield displays an unavailable state when a provider is not configured or cannot be reached.
+    - generic [ref=f4e131]:
+      - generic [ref=f4e132]:
+        - generic [ref=f4e133]: Model notes
+        - heading "Read the estimate with care." [level=2] [ref=f4e134]
+        - paragraph [ref=f4e135]: The workspace shows live model readiness and the outputs returned for each submitted item. No benchmark number is invented in the interface.
+      - generic [ref=f4e136]:
+        - article [ref=f4e137]:
+          - heading "Uncalibrated score" [level=3] [ref=f4e138]
+          - paragraph [ref=f4e139]: A model score is not a calibrated probability or proof of authenticity.
+        - article [ref=f4e140]:
+          - heading "Model availability" [level=3] [ref=f4e141]
+          - paragraph [ref=f4e142]: The dashboard reads model status from the connected backend.
+        - article [ref=f4e143]:
+          - heading "Dataset limits" [level=3] [ref=f4e144]
+          - paragraph [ref=f4e145]: Performance on known datasets may not transfer to unfamiliar media.
+    - generic [ref=f4e147]:
+      - generic [ref=f4e148]:
+        - paragraph [ref=f4e149]: Review, then verify
+        - heading "Use signals as a starting point." [level=2] [ref=f4e150]
+        - paragraph [ref=f4e151]: Compare model outputs with source context, independent evidence, and provenance before acting on a conclusion.
+      - button "Open the workspace" [ref=f4e152]
+  - contentinfo [ref=f4e155]:
+    - generic [ref=f4e156]:
+      - link "DeepShield" [ref=f4e157] [cursor=pointer]:
+        - /url: "#hero"
+      - generic [ref=f4e160]: Media, claims, and URL review
+      - button "Analyst sign in" [ref=f4e161]

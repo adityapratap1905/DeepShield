@@ -15,6 +15,7 @@ class FullReportScreen extends StatelessWidget {
   const FullReportScreen({super.key, required this.result});
 
   bool get _isVideo => result.scanType == ScanType.video;
+  bool get _isUrl => result.scanType == ScanType.url;
 
   String get _aiCheckSummary => switch (result.extraData?['prediction']) {
         'ai_generated' => 'AI-generation signal found',
@@ -24,6 +25,11 @@ class FullReportScreen extends StatelessWidget {
 
   String get _status {
     if (result.isDemo) return 'Not analyzed (demo)';
+    if (_isUrl) {
+      return result.extraData?['verdict'] == 'listed_threat'
+          ? 'Threat list match returned'
+          : 'No threat-list match returned';
+    }
     if (_isVideo) {
       return result.extraData?['prediction'] == 'FAKE'
           ? 'Video deepfake signal found (model estimate)'
@@ -35,6 +41,11 @@ class FullReportScreen extends StatelessWidget {
     final faceSignal = faceResult == 'face_manipulation_signal';
     if (aiSignal && faceSignal) {
       return 'AI-generation and face-manipulation signals found';
+    }
+    if (faceResult == 'face_manipulation_inconclusive') {
+      return aiSignal
+          ? 'AI-generation signal found; face check inconclusive'
+          : 'Face check inconclusive (borderline score)';
     }
     if (faceSignal) return 'Face-manipulation signal found (model estimate)';
     if (aiSignal) return 'AI-generation signal found (model estimate)';
@@ -113,9 +124,9 @@ class FullReportScreen extends StatelessWidget {
                   _InfoRow('Target', result.target, isDark),
                   _InfoRow('Type', result.scanType.label, isDark),
                   _InfoRow('Status', _status, isDark),
-                  if (!result.isDemo && !_isVideo)
+                  if (!result.isDemo && !_isVideo && !_isUrl)
                     _InfoRow('AI-generation check', _aiCheckSummary, isDark),
-                  if (!result.isDemo && !_isVideo)
+                  if (!result.isDemo && !_isVideo && !_isUrl)
                     _InfoRow(
                         'AI-generation score (not calibrated)',
                         '${(result.confidenceScore * 100).toStringAsFixed(2)}%',
@@ -123,6 +134,28 @@ class FullReportScreen extends StatelessWidget {
                         color: isDark
                             ? AppColors.primary
                             : AppColors.primaryLight),
+                  if (!result.isDemo && _isUrl) ...[
+                    _InfoRow(
+                      'Threat lists',
+                      (result.extraData?['threat_types'] as List? ?? const [])
+                              .isEmpty
+                          ? 'No list match returned'
+                          : (result.extraData?['threat_types'] as List)
+                              .join(', '),
+                      isDark,
+                    ),
+                    _InfoRow(
+                      'Provider',
+                      result.extraData?['provider'] as String? ?? 'Unavailable',
+                      isDark,
+                    ),
+                    _InfoRow(
+                      'Explanation',
+                      result.extraData?['explanation'] as String? ??
+                          'A missing list match is not proof of safety.',
+                      isDark,
+                    ),
+                  ],
                   if (!result.isDemo && _isVideo) ...[
                     _InfoRow(
                         'Video result',
@@ -146,6 +179,7 @@ class FullReportScreen extends StatelessWidget {
                   ],
                   if (!result.isDemo &&
                       !_isVideo &&
+                      !_isUrl &&
                       result.extraData?['face_manipulation_prediction'] != null)
                     _InfoRow(
                       'Face check',
@@ -159,6 +193,7 @@ class FullReportScreen extends StatelessWidget {
                     ),
                   if (!result.isDemo &&
                       !_isVideo &&
+                      !_isUrl &&
                       result.extraData?['face_manipulation_probability'] is num)
                     _InfoRow(
                       'Face model score (not calibrated)',
@@ -167,13 +202,15 @@ class FullReportScreen extends StatelessWidget {
                     ),
                   if (!result.isDemo &&
                       !_isVideo &&
+                      !_isUrl &&
                       result.extraData?['face_manipulation_prediction'] != null)
                     _InfoRow(
                       'Faces analyzed',
                       _faceCoverage,
                       isDark,
                     ),
-                  _InfoRow('Latency', '${result.scanDurationMs} ms', isDark),
+                  if (!_isUrl)
+                    _InfoRow('Latency', '${result.scanDurationMs} ms', isDark),
                 ],
               ),
             ),
@@ -241,6 +278,8 @@ class FullReportScreen extends StatelessWidget {
         result.extraData?['face_manipulation_prediction'] as String?;
     return switch (prediction) {
       'face_manipulation_signal' => 'Face manipulation signal found',
+      'face_manipulation_inconclusive' =>
+        'Borderline score — face check inconclusive',
       'no_face_manipulation_signal' =>
         'No strong signal in analyzed face crops',
       'no_face_detected' => 'Not run — no face detected',
