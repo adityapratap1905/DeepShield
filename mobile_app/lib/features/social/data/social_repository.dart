@@ -234,6 +234,10 @@ class SocialRepository {
     );
   }
 
+  Future<void> deletePost(String postId) async {
+    await _dio.delete('${ApiConstants.socialPosts}/$postId');
+  }
+
   Future<void> reportComment(String commentId, String reason) async {
     await _dio.post(
       '/social/comments/$commentId/report',

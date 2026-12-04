@@ -1,11 +1,15 @@
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/network/dio_client.dart';
+import '../../../core/services/storage_service.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../routes/app_router.dart';
 import '../../social/data/social_repository.dart';
+import '../../social/presentation/post_card.dart';
 
 class ProfileContent extends StatefulWidget {
   const ProfileContent({super.key});
@@ -31,6 +35,21 @@ class _ProfileContentState extends State<ProfileContent> {
     _posts = _repository.getMyPosts();
     _saved = _repository.getBookmarkedPosts();
     _communities = _repository.getMyCommunities();
+  }
+
+  Future<void> _deletePost(SocialPost post) async {
+    if (!await showDeletePostConfirmation(context, post) || !mounted) return;
+    try {
+      await _repository.deletePost(post.id);
+      if (!mounted) return;
+      setState(_reload);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Post deleted.')));
+    } on DioException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(DioClient.parseError(error))));
+    }
   }
 
   @override
@@ -122,6 +141,7 @@ class _ProfileContentState extends State<ProfileContent> {
                 accent: accent,
                 secondary: secondary,
                 foreground: foreground,
+                onDelete: () => _deletePost(items[index]),
               ),
             );
           },
@@ -226,17 +246,20 @@ class _PostTile extends StatelessWidget {
   final Color accent;
   final Color secondary;
   final Color foreground;
+  final VoidCallback onDelete;
 
   const _PostTile({
     required this.post,
     required this.accent,
     required this.secondary,
     required this.foreground,
+    required this.onDelete,
   });
 
   @override
   Widget build(BuildContext context) {
     final attachment = post.media.isEmpty ? null : post.media.first;
+    final isOwner = StorageService.instance.userId == post.author.id;
     Widget content;
     if (attachment?.mediaType == 'image') {
       content =
@@ -284,6 +307,23 @@ class _PostTile extends StatelessWidget {
                     Text('Includes a scan estimate',
                         style: TextStyle(
                             color: accent, fontWeight: FontWeight.w600)),
+                  ],
+                  if (isOwner) ...[
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                          onDelete();
+                        },
+                        icon: const Icon(Icons.delete_outline_rounded),
+                        label: const Text('Delete post'),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.dangerLight,
+                        ),
+                      ),
+                    ),
                   ],
                 ],
               ),

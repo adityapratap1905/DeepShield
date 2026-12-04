@@ -81,6 +81,18 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _showComments(SocialPost post) =>
       showPostComments(context, _repository, post, onChanged: _refresh);
 
+  Future<void> _deletePost(SocialPost post) async {
+    if (!await showDeletePostConfirmation(context, post) || !mounted) return;
+    try {
+      await _repository.deletePost(post.id);
+      if (!mounted) return;
+      _showMessage('Post deleted.');
+      await _refresh();
+    } on DioException catch (error) {
+      if (mounted) _showMessage(DioClient.parseError(error));
+    }
+  }
+
   void _openArticle(LearningArticle article) =>
       context.go(AppRoutes.learn, extra: article.category);
 
@@ -307,6 +319,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           }
                         },
                         onComments: () => _showComments(post),
+                        onDelete: () => _deletePost(post),
                       ),
                       const SizedBox(height: 12),
                     ],

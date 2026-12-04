@@ -49,7 +49,7 @@ def get_db() -> Generator[Session, None, None]:
 
 
 def initialize_database() -> None:
-    """Create new tables and add nullable profile columns to legacy auth DBs."""
+    """Create missing tables and add nullable columns required by current APIs."""
     from sqlalchemy import inspect, text
 
     from . import models  # noqa: F401  Register model metadata before create_all.
@@ -67,6 +67,43 @@ def initialize_database() -> None:
     if "avatar_url" not in columns:
         with engine.begin() as connection:
             connection.execute(text("ALTER TABLE users ADD COLUMN avatar_url VARCHAR(500) NULL"))
+
+    # ``create_all`` creates missing tables but does not update existing ones.
+    # Older installs already have ``posts`` without this optional link, and a
+    # normal post insert still sends the column because it is part of the ORM.
+    if "posts" in inspector.get_table_names():
+        post_columns = {column["name"] for column in inspector.get_columns("posts")}
+        if "scan_report_id" not in post_columns:
+            with engine.begin() as connection:
+                connection.execute(text(
+                    "ALTER TABLE posts ADD COLUMN scan_report_id VARCHAR(36) NULL "
+                    "REFERENCES scan_reports(id) ON DELETE SET NULL"
+                ))
+        unique_scan_report_link = any(
+            constraint.get("column_names") == ["scan_report_id"]
+            for constraint in inspector.get_unique_constraints("posts")
+        ) or any(
+            index.get("unique") and index.get("column_names") == ["scan_report_id"]
+            for index in inspector.get_indexes("posts")
+        )
+        if not unique_scan_report_link:
+            from sqlalchemy import Index
+            from .models import Post
+
+            Index("uq_posts_scan_report_id", Post.scan_report_id, unique=True).create(
+                bind=engine, checkfirst=True
+            )
+
+    if "post_media" in inspector.get_table_names():
+        media_columns = {column["name"] for column in inspector.get_columns("post_media")}
+        if "filename" not in media_columns:
+            # Existing attachments predate preserving the original upload name.
+            # Supply a safe fallback so ORM reads and new uploads both work.
+            with engine.begin() as connection:
+                connection.execute(text(
+                    "ALTER TABLE post_media ADD COLUMN filename VARCHAR(255) "
+                    "NOT NULL DEFAULT 'upload'"
+                ))
 
     from .models import Community
 

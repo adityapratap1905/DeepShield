@@ -118,6 +118,18 @@ class _ExploreScreenState extends State<ExploreScreen> {
       showPostComments(context, _socialRepository, post,
           onChanged: _refreshPostResults);
 
+  Future<void> _deletePost(SocialPost post) async {
+    if (!await showDeletePostConfirmation(context, post) || !mounted) return;
+    try {
+      await _socialRepository.deletePost(post.id);
+      if (!mounted) return;
+      _message('Post deleted.');
+      _refreshPostResults();
+    } on DioException catch (error) {
+      _message(DioClient.parseError(error));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -219,6 +231,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           onComments: () => _showComments(post),
                           onReport: () => _reportPost(post),
                           onBlock: () => _blockCreator(post),
+                          onDelete: () => _deletePost(post),
                         ),
                         const SizedBox(height: 10),
                       ],

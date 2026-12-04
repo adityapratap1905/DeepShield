@@ -17,6 +17,7 @@ class SocialPostCard extends StatelessWidget {
   final VoidCallback onComments;
   final VoidCallback onReport;
   final VoidCallback onBlock;
+  final VoidCallback onDelete;
 
   const SocialPostCard({
     super.key,
@@ -26,6 +27,7 @@ class SocialPostCard extends StatelessWidget {
     required this.onComments,
     required this.onReport,
     required this.onBlock,
+    required this.onDelete,
   });
 
   @override
@@ -79,13 +81,22 @@ class SocialPostCard extends StatelessWidget {
                 onSelected: (action) {
                   if (action == 'block') {
                     onBlock();
+                  } else if (action == 'delete') {
+                    onDelete();
                   } else {
                     onReport();
                   }
                 },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'report', child: Text('Report post')),
-                  PopupMenuItem(value: 'block', child: Text('Block creator')),
+                itemBuilder: (_) => [
+                  const PopupMenuItem(
+                      value: 'report', child: Text('Report post')),
+                  const PopupMenuItem(
+                      value: 'block', child: Text('Block creator')),
+                  if (StorageService.instance.userId == post.author.id)
+                    const PopupMenuItem(
+                      value: 'delete',
+                      child: Text('Delete post'),
+                    ),
                 ],
                 icon: Icon(Icons.more_horiz_rounded, color: textSecondary),
               ),
@@ -151,6 +162,34 @@ class SocialPostCard extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<bool> showDeletePostConfirmation(
+    BuildContext context, SocialPost post) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Delete this post?'),
+      content: Text(
+          'This will permanently remove the post by ${post.author.name} and its attachment.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton.icon(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          icon: const Icon(Icons.delete_outline_rounded),
+          label: const Text('Delete'),
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.dangerLight,
+            foregroundColor: Colors.white,
+          ),
+        ),
+      ],
+    ),
+  );
+  return confirmed == true;
 }
 
 Future<void> _sharePost(BuildContext context, SocialPost post) async {

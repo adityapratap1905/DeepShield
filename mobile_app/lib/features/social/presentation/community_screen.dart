@@ -73,6 +73,18 @@ class _CommunityScreenState extends State<CommunityScreen> {
   Future<void> _showComments(SocialPost post) =>
       showPostComments(context, _repository, post, onChanged: _refresh);
 
+  Future<void> _deletePost(SocialPost post) async {
+    if (!await showDeletePostConfirmation(context, post) || !mounted) return;
+    try {
+      await _repository.deletePost(post.id);
+      if (!mounted) return;
+      _message('Post deleted.');
+      _refresh();
+    } on DioException catch (error) {
+      if (mounted) _message(DioClient.parseError(error));
+    }
+  }
+
   void _message(String value) => ScaffoldMessenger.of(context)
       .showSnackBar(SnackBar(content: Text(value)));
 
@@ -325,6 +337,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         }
                       },
                       onComments: () => _showComments(post),
+                      onDelete: () => _deletePost(post),
                     ),
                     const SizedBox(height: 10),
                   ],
