@@ -87,6 +87,22 @@ function assessmentLabel(record: MediaScanResult): string {
   if (record.mediaType === 'image' && record.qualityWarning) {
     return 'Image assessment inconclusive';
   }
+  if (record.mediaType === 'image' && record.photoSignals) {
+    const ai = record.photoSignals.aiGenerationAssessment
+      || (record.prediction === 'ai_generated' ? 'signal_detected' : 'no_strong_signal');
+    const face = record.photoSignals.faceManipulationAssessment
+      || record.photoSignals.faceManipulationPrediction;
+    if (ai === 'inconclusive' || face === 'face_manipulation_inconclusive') {
+      return 'Photo assessment inconclusive';
+    }
+    const aiSignal = ai === 'signal_detected' || record.prediction === 'ai_generated';
+    const faceSignal = face === 'face_manipulation_signal';
+    if (aiSignal && faceSignal) return 'AI-generation and face signals';
+    if (aiSignal) return 'AI-generation signal';
+    if (faceSignal) return 'Face-manipulation signal';
+    if (face === 'no_face_detected') return 'No AI signal · face check unavailable';
+    return 'No strong AI-generation signal';
+  }
   if (record.assessment === 'likely_authentic') return 'Likely authentic · validation band';
   if (record.assessment === 'likely_manipulated') return 'Likely manipulated · validation band';
   if (record.assessment === 'inconclusive') return 'Inconclusive · review recommended';

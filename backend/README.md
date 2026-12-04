@@ -82,7 +82,7 @@ The scan endpoints continue to return their existing model-specific payloads, wi
 
 ## Photo model feedback
 
-The mobile photo result screen lets a signed-in user correct either the AI-generation check or the face-manipulation check. `GET`, `POST`, and `DELETE /api/v1/analyses/{id}/feedback` read, submit, or remove that user's correction for a photo analysis. Labels are stored for review. The original image is copied to private storage only when the user explicitly opts in; the default is to submit labels without retaining the image. Deleting the correction or its analysis also removes the contributed image. Override the storage location with `DEEPSHIELD_MODEL_FEEDBACK_DIR`.
+The mobile and web photo result screens let a signed-in user correct the AI-generation check; mobile also supports a face-manipulation correction. `GET`, `POST`, and `DELETE /api/v1/analyses/{id}/feedback` read, submit, or remove that user's correction for a photo analysis. Labels are stored for review. The original image is copied to private storage only when the user explicitly opts in; the default is to submit labels without retaining the image. Deleting the correction or its analysis also removes the contributed image. Override the storage location with `DEEPSHIELD_MODEL_FEEDBACK_DIR`.
 
 New submissions stay in `pending_review`; a user's report never updates detector weights. Review and export approved, consented images from the repository root:
 
