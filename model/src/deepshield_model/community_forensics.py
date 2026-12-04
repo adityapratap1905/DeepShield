@@ -1,4 +1,4 @@
-"""CPU inference for the pinned Community Forensics image detector."""
+"""CPU inference for the pinned Detectra v3 whole-image detector."""
 
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 IMAGE_SIZE = 384
 RESIZE_SHORT_EDGE = 440
-IMAGE_MEAN = np.asarray((0.48145466, 0.4578275, 0.40821073), dtype=np.float32)
-IMAGE_STD = np.asarray((0.26862954, 0.26130258, 0.27577711), dtype=np.float32)
-MODEL_VERSION = "community-forensics-vit-small-384-v1.1"
+IMAGE_MEAN = np.asarray((0.485, 0.456, 0.406), dtype=np.float32)
+IMAGE_STD = np.asarray((0.229, 0.224, 0.225), dtype=np.float32)
+MODEL_VERSION = "detectra-v3-vit-small-384"
 
 
 @dataclass(frozen=True)
@@ -26,7 +26,7 @@ class PhotoPrediction:
 
 
 class CommunityForensicsClassifier:
-    """Detect AI-generated image signals. This model does not detect all edits."""
+    """Detect whole-image AI-generation signals; small AI edits may be missed."""
 
     def __init__(self, model_path: Path) -> None:
         if not model_path.is_file():
@@ -46,14 +46,14 @@ class CommunityForensicsClassifier:
             raise ValueError("The configured model must have one image input.")
         self.input_name = inputs[0].name
         self.model_version = MODEL_VERSION
-        self.threshold = 0.5
+        self.threshold = 0.65
 
     @staticmethod
     def _preprocess(image: Image.Image) -> np.ndarray:
         width, height = image.size
         scale = RESIZE_SHORT_EDGE / min(width, height)
         resized_size = (max(IMAGE_SIZE, int(width * scale)), max(IMAGE_SIZE, int(height * scale)))
-        image = image.resize(resized_size, Image.Resampling.BICUBIC)
+        image = image.resize(resized_size, Image.Resampling.BILINEAR)
         left = (image.width - IMAGE_SIZE) // 2
         top = (image.height - IMAGE_SIZE) // 2
         image = image.crop((left, top, left + IMAGE_SIZE, top + IMAGE_SIZE))

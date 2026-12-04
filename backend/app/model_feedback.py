@@ -34,7 +34,7 @@ FEEDBACK_DIR = (
 )
 MAX_FEEDBACK_IMAGE_BYTES = 15 * 1024 * 1024
 MAX_FEEDBACK_IMAGE_PIXELS = 40_000_000
-AI_LABELS = {"unsure", "not_ai_generated", "ai_generated"}
+AI_LABELS = {"unsure", "not_ai_generated", "ai_generated", "ai_edited"}
 FACE_LABELS = {"unsure", "not_manipulated", "manipulated"}
 
 
@@ -134,7 +134,7 @@ def submit_photo_feedback(
     _owned_photo_analysis(db, analysis_id, user_id)
 
     if ai_generation_label not in AI_LABELS:
-        raise HTTPException(status_code=422, detail="Choose a valid AI-generation correction.")
+        raise HTTPException(status_code=422, detail="Choose a valid AI-image-status correction.")
     if face_manipulation_label not in FACE_LABELS:
         raise HTTPException(status_code=422, detail="Choose a valid face-manipulation correction.")
     if ai_generation_label == "unsure" and face_manipulation_label == "unsure":

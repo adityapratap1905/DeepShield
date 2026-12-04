@@ -1,17 +1,18 @@
 # Third-party pretrained models and detector
 
-DeepShield downloads `onnx/model.onnx` from [CommunityForensics-DeepfakeDet-ViT](https://huggingface.co/buildborderless/CommunityForensics-DeepfakeDet-ViT), revision `ac6ee457bea904a373065754107451793b56db00`.
+DeepShield's active whole-image detector is Detectra v3, a ViT-S/16 fine-tune of Community Forensics. The artifact is pinned to [TensorFold/detectra-v1](https://huggingface.co/TensorFold/detectra-v1), revision `2bbc31161daa46932e05ee6f96e7016ee817bbde`.
 
-- Model: Community Forensics ViT-Small, 384-pixel input, FP32 ONNX
-- License: MIT (see the upstream model repository's `LICENSE`)
-- Intended task: detect signals of AI-generated images
-- Upstream paper: [Community Forensics: Using Thousands of Generators to Train Fake Image Detectors](https://openaccess.thecvf.com/content/CVPR2025/html/Park_Community_Forensics_Using_Thousands_of_Generators_to_Train_Fake_Image_CVPR_2025_paper.html)
-- Artifact size: 87,442,080 bytes
-- Artifact SHA-256: `a42c7d740fbb345ba9a26d469b22f301d73089ce3c6da993877ed2b6965a8ba1`
+- License: MIT
+- Intended task: whole-image AI-generation screening; it is not an AI-edit localization model
+- Input: 384 x 384 RGB; resize shortest edge to 440 with bilinear interpolation, center crop, ImageNet normalization
+- Output: sigmoid of one logit; the upstream decision threshold is `0.65`
+- Artifact size: 43,684,258 bytes
+- Artifact SHA-256: `1414b9aafaa01a644ed706224973f09b53a1388282104409862df9893b1b962b`
+- Upstream model card: reports 97.0% balanced accuracy on WildRF-test and 99.4% on its modern-generator evaluation, including generators listed as held out. Those results are upstream claims and have not been independently reproduced here.
 
-This model is not a universal deepfake or image-authenticity detector. In particular, the prediction does not establish whether a photograph is genuine and may not identify face swaps or other edits. See the upstream model card for its intended use and reported limitations.
+The candidate was run on four unique, user-contributed examples (the feedback queue contained two identical copies of one image). On the user's AI-edited group photo, its score was `0.000386`, so it still does not detect that edit. On two user-labeled genuine photos, scores were `0.000435` and `0.611386`; at the upstream `0.65` threshold these are not positive. The previous model gave the second of those genuine photos a `0.840413` score and called it AI-generated. A fourth image was marked unsure and scored `0.089017`. This small, self-reported set supports the candidate as a better observed false-positive tradeoff, but it contains no confirmed full-image AI-generated positive and cannot measure missed generations or establish broad accuracy. The submitted corrections remain pending review.
 
-The pinned ONNX artifact hash matches the corrected export. The upstream [July 2026 changelog](https://huggingface.co/buildborderless/CommunityForensics-DeepfakeDet-ViT/blob/main/CHANGELOG.md) documents corrections to the model weights and image preprocessing; the pinned model revision was updated in August 2026.
+The older `buildborderless/CommunityForensics-DeepfakeDet-ViT` artifact may remain locally as `model.onnx` for rollback. It is no longer the default or downloaded by the setup script. The active preprocessing and threshold must match Detectra v3. Neither model establishes authenticity, and small or localized AI edits remain outside the active whole-image detector's demonstrated capability.
 
 ## Face manipulation classifier
 

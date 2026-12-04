@@ -43,7 +43,7 @@ logger = logging.getLogger("deepshield.api")
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MODEL_PATH = (
-    REPOSITORY_ROOT / "model" / "artifacts" / "community_forensics" / "model.onnx"
+    REPOSITORY_ROOT / "model" / "artifacts" / "community_forensics" / "detectra_v3.onnx"
 )
 MODEL_PATH = Path(os.getenv("DEEPSHIELD_MODEL_PATH", str(DEFAULT_MODEL_PATH)))
 FACE_MODEL_PATH = Path(

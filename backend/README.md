@@ -82,7 +82,7 @@ The scan endpoints continue to return their existing model-specific payloads, wi
 
 ## Photo model feedback
 
-The mobile and web photo result screens let a signed-in user correct the AI-generation check; mobile also supports a face-manipulation correction. `GET`, `POST`, and `DELETE /api/v1/analyses/{id}/feedback` read, submit, or remove that user's correction for a photo analysis. Labels are stored for review. The original image is copied to private storage only when the user explicitly opts in; the default is to submit labels without retaining the image. Deleting the correction or its analysis also removes the contributed image. Override the storage location with `DEEPSHIELD_MODEL_FEEDBACK_DIR`.
+The mobile and web photo result screens let a signed-in user report whether an image is AI-generated, AI-edited from a real photo, or neither; mobile also supports a separate face-manipulation correction. The whole-image detector targets generated images and can miss AI edits to real photos, so edit labels are exported to their own `ai_edit_detection` dataset domain and never mixed into the generated-image class. `GET`, `POST`, and `DELETE /api/v1/analyses/{id}/feedback` read, submit, or remove that user's correction for a photo analysis. Labels are stored for review. The original image is copied to private storage only when the user explicitly opts in; the default is to submit labels without retaining the image. Deleting the correction or its analysis also removes the contributed image. Override the storage location with `DEEPSHIELD_MODEL_FEEDBACK_DIR`.
 
 New submissions stay in `pending_review`; a user's report never updates detector weights. Review and export approved, consented images from the repository root:
 
@@ -118,7 +118,7 @@ Override model files with `DEEPSHIELD_FFPP_IMAGE_MODEL_PATH` and `DEEPSHIELD_FFP
 
 ## Existing photo endpoint
 
-The existing `POST /api/v1/scan/image` remains backed by the preserved Community Forensics and face-manipulation ONNX models. It returns separate AI-generation and face-manipulation signals and is not the FF++ `REAL`/`FAKE` classifier. Its model files are downloaded with `python ../model/scripts/download_pretrained.py`.
+`POST /api/v1/scan/image` uses the pinned Detectra v3 whole-image AI-generation model plus the separate face-manipulation ONNX model. It returns distinct AI-generation and face-manipulation signals and is not the FF++ `REAL`/`FAKE` classifier. Its model files are downloaded with `python ../model/scripts/download_pretrained.py`. The whole-image score can miss AI edits to real photos; user corrections for those edits are tracked as a separate data domain.
 
 The Flutter client continues to use the existing photo endpoint; social post content does not change either scan pipeline. The separate Flask dashboard remains independent.
 

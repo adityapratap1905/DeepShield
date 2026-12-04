@@ -18,6 +18,9 @@ LABELS = {
         "ai_generated": "ai_generated",
         "not_ai_generated": "not_ai_generated",
     },
+    "ai_edit_detection": {
+        "ai_edited": "ai_edited",
+    },
     "face_manipulation": {
         "manipulated": "manipulated",
         "not_manipulated": "not_manipulated",
@@ -59,6 +62,7 @@ def main() -> None:
 
         records: list[dict[str, str]] = []
         skipped = 0
+        seen_examples: dict[tuple[str, str], str] = {}
         for feedback, analysis in rows:
             if not feedback.image_path or not feedback.image_consent_at:
                 skipped += 1
@@ -78,6 +82,7 @@ def main() -> None:
             extra = result.get("extra_data") or {}
             examples = (
                 ("ai_generation", feedback.ai_generation_label, "prediction", "ai_generated_probability", "model_version"),
+                ("ai_edit_detection", feedback.ai_generation_label, "prediction", "ai_generated_probability", "model_version"),
                 (
                     "face_manipulation", feedback.face_manipulation_label,
                     "face_manipulation_prediction", "face_manipulation_probability",
@@ -89,6 +94,17 @@ def main() -> None:
                 label = LABELS[domain].get(submitted_label)
                 if label is None:
                     continue
+                example_key = (domain, actual_hash)
+                previous_label = seen_examples.get(example_key)
+                if previous_label is not None:
+                    if previous_label != label:
+                        raise SystemExit(
+                            f"Conflicting reviewed labels for duplicate image {actual_hash} in {domain}; "
+                            "resolve the feedback before exporting."
+                        )
+                    skipped += 1
+                    continue
+                seen_examples[example_key] = label
                 relative_path = Path(domain) / label / f"feedback-{feedback.id}{source.suffix.lower()}"
                 destination = output_dir / relative_path
                 destination.parent.mkdir(parents=True, exist_ok=True)

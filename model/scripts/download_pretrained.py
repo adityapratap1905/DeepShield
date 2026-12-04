@@ -11,11 +11,11 @@ from pathlib import Path
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 ARTIFACTS = (
     (
-        "model/artifacts/community_forensics/model.onnx",
-        "https://huggingface.co/buildborderless/CommunityForensics-DeepfakeDet-ViT/"
-        "resolve/ac6ee457bea904a373065754107451793b56db00/onnx/model.onnx?download=true",
-        87_442_080,
-        "a42c7d740fbb345ba9a26d469b22f301d73089ce3c6da993877ed2b6965a8ba1",
+        "model/artifacts/community_forensics/detectra_v3.onnx",
+        "https://huggingface.co/TensorFold/detectra-v1/resolve/"
+        "2bbc31161daa46932e05ee6f96e7016ee817bbde/model.onnx?download=true",
+        43_684_258,
+        "1414b9aafaa01a644ed706224973f09b53a1388282104409862df9893b1b962b",
     ),
     (
         "model/artifacts/face_swap/deepfake_hybrid_final.onnx",
