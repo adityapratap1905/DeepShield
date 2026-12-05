@@ -162,10 +162,64 @@ class _ExploreScreenState extends State<ExploreScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 120),
           children: [
-            Text(
-                'Discover practical guides for checking media and staying safer online.',
-                style: TextStyle(color: textSecondary, height: 1.45)),
-            const SizedBox(height: 18),
+            DSCard(
+              padding: const EdgeInsets.all(18),
+              borderRadius: 24,
+              gradient: LinearGradient(
+                colors: isDark
+                    ? const [Color(0xFF172B4D), Color(0xFF10404A)]
+                    : const [Color(0xFF3A56D4), Color(0xFF268698)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              customBorder:
+                  Border.all(color: Colors.white.withValues(alpha: 0.14)),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.13),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(Icons.travel_explore_rounded,
+                        color: Colors.white, size: 24),
+                  ),
+                  const SizedBox(width: 13),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('DISCOVER DEEPSHIELD',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.75),
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.1,
+                            )),
+                        const SizedBox(height: 4),
+                        const Text('Find your people.\nBuild better habits.',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              height: 1.1,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.4,
+                            )),
+                        const SizedBox(height: 5),
+                        Text('Creators, communities and practical guides.',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.82),
+                              fontSize: 11,
+                            )),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
             TextField(
               controller: _searchController,
               onChanged: _onSearchChanged,
@@ -486,15 +540,23 @@ class _CommunityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DSCard(
         padding: const EdgeInsets.all(14),
+        borderRadius: 20,
         onTap: onOpen,
         child: Row(children: [
           Container(
-              width: 42,
-              height: 42,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(13)),
-              child: Icon(Icons.groups_2_outlined, color: accent)),
+                  gradient: LinearGradient(
+                    colors: [
+                      accent.withValues(alpha: 0.16),
+                      accent.withValues(alpha: 0.06),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(15)),
+              child: Icon(Icons.groups_2_outlined, color: accent, size: 22)),
           const SizedBox(width: 12),
           Expanded(
               child: Column(
@@ -505,22 +567,33 @@ class _CommunityCard extends StatelessWidget {
                         color: textPrimary,
                         fontSize: 14,
                         fontWeight: FontWeight.w700)),
+                const SizedBox(height: 4),
+                Text('${community.membersCount} members',
+                    style: TextStyle(
+                        color: textSecondary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600)),
                 const SizedBox(height: 3),
-                Text(
-                    '${community.membersCount} members · ${community.description}',
-                    maxLines: 2,
+                Text(community.description,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                         color: textSecondary, fontSize: 11, height: 1.35)),
               ])),
           const SizedBox(width: 8),
-          OutlinedButton(
+          FilledButton.tonal(
             onPressed: onJoin,
-            style: OutlinedButton.styleFrom(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                minimumSize: Size.zero,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, 38),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              backgroundColor: community.joined
+                  ? (Theme.of(context).brightness == Brightness.dark
+                      ? AppColors.secondaryContainer
+                      : AppColors.successContainerLight)
+                  : accent,
+              foregroundColor:
+                  community.joined ? AppColors.successLight : Colors.white,
+            ),
             child: Text(community.joined ? 'Joined' : 'Join'),
           ),
         ]),

@@ -49,6 +49,7 @@ class SocialPostCard extends StatelessWidget {
                 : '${date.day}/${date.month}/${date.year}';
 
     return DSCard(
+      borderRadius: 24,
       padding: const EdgeInsets.fromLTRB(16, 15, 16, 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,6 +152,7 @@ class SocialPostCard extends StatelessWidget {
                   post.bookmarked
                       ? Icons.bookmark_rounded
                       : Icons.bookmark_border_rounded,
+                  key: ValueKey(post.bookmarked),
                   color: post.bookmarked ? accent : textSecondary,
                   size: 21,
                 ),
@@ -544,7 +546,14 @@ class _PostAction extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(children: [
-            Icon(icon, color: color, size: 20),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 180),
+              transitionBuilder: (child, animation) => ScaleTransition(
+                scale: animation,
+                child: child,
+              ),
+              child: Icon(icon, key: ValueKey(icon), color: color, size: 20),
+            ),
             const SizedBox(width: 6),
             Text(label, style: TextStyle(color: color, fontSize: 12)),
           ]),

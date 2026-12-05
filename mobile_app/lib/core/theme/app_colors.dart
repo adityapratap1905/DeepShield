@@ -1,130 +1,95 @@
 import 'package:flutter/material.dart';
 
-/// DeepShield Design System — Color Tokens
-///
-/// Light Mode: Frosted Glass Pro + Horizon Wave
-/// Dark Mode: Orbital Minimal
+/// DeepShield's midnight and glacier color system.
 abstract class AppColors {
-  // ── Background ─────────────────────────────────────────────────
-  // Dark: Near-black / deep navy
-  static const Color backgroundDark = Color(0xFF030509);
-  // Light: Soft premium frosted base (slight blue/grey tint for depth)
-  static const Color backgroundLight = Color(0xFFF6F9FE);
+  AppColors._();
 
-  static const Color surfaceDark = Color(0xFF080B14);
+  static const Color backgroundDark = Color(0xFF07111F);
+  static const Color backgroundLight = Color(0xFFF3F6FB);
+  static const Color surfaceDark = Color(0xFF0C192B);
   static const Color surfaceLight = Color(0xFFFFFFFF);
-
-  static const Color cardDark = Color(0xFF0A0F1E);
+  static const Color cardDark = Color(0xFF101F33);
   static const Color cardLight = Color(0xFFFFFFFF);
+  static const Color cardBorderDark = Color(0xFF1D3049);
+  static const Color cardBorderLight = Color(0xFFE2E9F2);
 
-  static const Color cardBorderDark = Color(0xFF162038);
-  static const Color cardBorderLight = Color(0xFFE0E8F4);
+  static const Color primary = Color(0xFF8DA8FF);
+  static const Color primaryDim = Color(0xFF6D8CF0);
+  static const Color primaryGlow = Color(0x338DA8FF);
+  static const Color primaryContainer = Color(0xFF1A2B4A);
+  static const Color primaryLight = Color(0xFF405CE6);
+  static const Color primaryContainerLight = Color(0xFFE7ECFF);
 
-  // ── Primary — Sophisticated Security Green ─────────────
-  // Emerald Green for dark mode, Deep Emerald for light mode
-  static const Color primary = Color(0xFF2563EB);
-  static const Color primaryDim = Color(0xFF1D4ED8);
-  static const Color primaryGlow = Color(0x332563EB);
-  static const Color primaryContainer = Color(0xFF102D67);
+  static const Color secondary = Color(0xFF50D8C4);
+  static const Color secondaryDim = Color(0xFF1D9C91);
+  static const Color secondaryGlow = Color(0x3350D8C4);
+  static const Color secondaryContainer = Color(0xFF123A3D);
 
-  // Light Mode Primary (slightly deeper for contrast)
-  static const Color primaryLight = Color(0xFF0866FF);
-  static const Color primaryContainerLight = Color(0xFFE8F1FF);
+  static const Color danger = Color(0xFFFF6B79);
+  static const Color dangerLight = Color(0xFFD94352);
+  static const Color dangerGlow = Color(0x33FF6B79);
+  static const Color dangerContainer = Color(0xFF3B202B);
+  static const Color dangerContainerLight = Color(0xFFFFE9EC);
 
-  // ── Secondary — Deep Blue / Wave Blue ──────────────────────────────────
-  static const Color secondary = Color(0xFF60A5FA);
-  static const Color secondaryDim = Color(0xFF1565C0);
-  static const Color secondaryGlow = Color(0x332962FF);
-  static const Color secondaryContainer = Color(0xFF001440);
+  static const Color warning = Color(0xFFFFC56B);
+  static const Color warningLight = Color(0xFFB96A12);
+  static const Color warningGlow = Color(0x33FFC56B);
+  static const Color warningContainer = Color(0xFF3A2C1D);
+  static const Color warningContainerLight = Color(0xFFFFF1D9);
 
-  // ── Danger ─────────────────────────────────────────────────────
-  static const Color danger = Color(0xFFFF1744);
-  static const Color dangerLight = Color(0xFFD50000); // Renamed from dangerDim
-  static const Color dangerGlow = Color(0x33FF1744);
-  static const Color dangerContainer = Color(0xFF33040E);
-  static const Color dangerContainerLight = Color(0xFFFFEBEE);
+  static const Color success = Color(0xFF50D8A3);
+  static const Color successLight = Color(0xFF16855F);
+  static const Color successGlow = Color(0x3350D8A3);
+  static const Color successContainer = Color(0xFF15382E);
+  static const Color successContainerLight = Color(0xFFE0F6EC);
 
-  // ── Warning ────────────────────────────────────────────────────
-  static const Color warning = Color(0xFFFF9100);
-  static const Color warningLight =
-      Color(0xFFFF6D00); // Renamed from warningDim
-  static const Color warningGlow = Color(0x33FF9100);
-  static const Color warningContainer = Color(0xFF331D00);
-  static const Color warningContainerLight = Color(0xFFFFF3E0);
+  static const Color textPrimaryDark = Color(0xFFF3F6FC);
+  static const Color textSecondaryDark = Color(0xFFA6B4C8);
+  static const Color textTertiaryDark = Color(0xFF687A92);
+  static const Color textPrimaryLight = Color(0xFF152238);
+  static const Color textSecondaryLight = Color(0xFF61718A);
+  static const Color textTertiaryLight = Color(0xFF8897AB);
 
-  // ── Success ────────────────────────────────────────────────────
-  static const Color success = Color(0xFF00E676);
-  static const Color successLight =
-      Color(0xFF00C853); // Renamed from successDim
-  static const Color successGlow = Color(0x3300E676);
-  static const Color successContainer = Color(0xFF00331A);
-  static const Color successContainerLight = Color(0xFFE8F5E9);
+  static const Color glassWhite = Color(0xCCFFFFFF);
+  static const Color glassBorderLight = Color(0x99FFFFFF);
+  static const Color glassDark = Color(0xCC101F33);
+  static const Color glassBorderDark = Color(0x331A2A40);
+  static const double glassBlurSigma = 22.0;
 
-  // ── Text ───────────────────────────────────────────────────────
-  static const Color textPrimaryDark = Color(0xFFF1F5F9);
-  static const Color textSecondaryDark = Color(0xFF94A3B8);
-  static const Color textTertiaryDark = Color(0xFF475569);
+  static const Color dividerDark = Color(0xFF1D3049);
+  static const Color dividerLight = Color(0xFFE6ECF3);
+  static const Color shimmerBaseDark = Color(0xFF14243A);
+  static const Color shimmerHighlightDark = Color(0xFF1C304A);
+  static const Color shimmerBaseLight = Color(0xFFE7EDF5);
+  static const Color shimmerHighlightLight = Color(0xFFF5F8FC);
 
-  static const Color textPrimaryLight = Color(0xFF111827);
-  static const Color textSecondaryLight = Color(0xFF64748B);
-  static const Color textTertiaryLight = Color(0xFF94A3B8);
-
-  // ── Glassmorphism Tokens ───────────────────────────────────────
-  static const Color glassWhite = Color(0xB3FFFFFF); // Frosted Light
-  static const Color glassBorderLight = Color(0x33FFFFFF);
-
-  static const Color glassDark = Color(0x330A0F1E); // Frosted Dark
-  static const Color glassBorderDark = Color(0x1AFFFFFF);
-
-  static const double glassBlurSigma = 24.0;
-
-  // ── Misc ───────────────────────────────────────────────────────
-  static const Color dividerDark = Color(0xFF1E293B);
-  static const Color dividerLight = Color(0xFFE5E7EB);
-
-  static const Color shimmerBaseDark = Color(0xFF0F172A);
-  static const Color shimmerHighlightDark = Color(0xFF1E293B);
-
-  static const Color shimmerBaseLight = Color(0xFFE2E8F0);
-  static const Color shimmerHighlightLight = Color(0xFFF1F5F9);
-
-  // ── Gradients ──────────────────────────────────────────────────
-
-  /// Primary gradient (Orbital Minimal Dark)
   static const LinearGradient primaryGradientDark = LinearGradient(
-    colors: [Color(0xFF60A5FA), Color(0xFF2563EB)],
+    colors: [Color(0xFF8DA8FF), Color(0xFF54D6D1)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
-
-  /// Primary gradient (Horizon Wave Light)
   static const LinearGradient primaryGradientLight = LinearGradient(
-    colors: [Color(0xFF0866FF), Color(0xFF4A9BFF)],
+    colors: [Color(0xFF405CE6), Color(0xFF268CCB)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
-
-  static const LinearGradient primaryGradient = primaryGradientDark; // Alias
-
+  static const LinearGradient primaryGradient = primaryGradientDark;
   static const LinearGradient dangerGradient = LinearGradient(
-    colors: [Color(0xFFFF1744), Color(0xFFB71C1C)],
+    colors: [Color(0xFFFF7883), Color(0xFFD94352)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
-
   static const LinearGradient safeGradient = LinearGradient(
-    colors: [Color(0xFF00E676), Color(0xFF007A40)],
+    colors: [Color(0xFF50D8A3), Color(0xFF168A88)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
-
   static const LinearGradient safeGradientLight = LinearGradient(
-    colors: [Color(0xFF00C853), Color(0xFF00A040)],
+    colors: [Color(0xFF24A875), Color(0xFF158E91)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
-  // ── Threat Level Colors ─────────────────────────────────────────
   static Color threatColor(String level, {bool isDark = true}) {
     switch (level.toLowerCase()) {
       case 'safe':
@@ -132,7 +97,7 @@ abstract class AppColors {
       case 'low':
         return isDark ? warning : warningLight;
       case 'medium':
-        return isDark ? const Color(0xFFFF6D00) : const Color(0xFFE65100);
+        return isDark ? const Color(0xFFFFA84D) : const Color(0xFFB96A12);
       case 'high':
       case 'critical':
       case 'dangerous':
@@ -150,7 +115,7 @@ abstract class AppColors {
       case 'low':
         return warningGlow;
       case 'medium':
-        return const Color(0x33FF6D00);
+        return const Color(0x33FFA84D);
       case 'high':
       case 'critical':
       case 'dangerous':

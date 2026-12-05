@@ -7,7 +7,8 @@ class DSAnimatedGradient extends StatefulWidget {
   final Widget child;
   final bool animate;
 
-  const DSAnimatedGradient({super.key, required this.child, this.animate = true});
+  const DSAnimatedGradient(
+      {super.key, required this.child, this.animate = true});
 
   @override
   State<DSAnimatedGradient> createState() => _DSAnimatedGradientState();
@@ -47,8 +48,8 @@ class _DSAnimatedGradientState extends State<DSAnimatedGradient>
             colors: [
               AppColors.backgroundDark,
               Color.lerp(
-                const Color(0xFF050508),
-                const Color(0xFF0A0520),
+                const Color(0xFF091A2A),
+                const Color(0xFF102A3A),
                 _anim.value,
               )!,
               AppColors.backgroundDark,
@@ -80,14 +81,16 @@ class DSRadarPulse extends StatefulWidget {
   State<DSRadarPulse> createState() => _DSRadarPulseState();
 }
 
-class _DSRadarPulseState extends State<DSRadarPulse> with SingleTickerProviderStateMixin {
+class _DSRadarPulseState extends State<DSRadarPulse>
+    with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
 
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(vsync: this, duration: const Duration(seconds: 2))
-      ..repeat();
+    _ctrl =
+        AnimationController(vsync: this, duration: const Duration(seconds: 2))
+          ..repeat();
   }
 
   @override
@@ -119,7 +122,8 @@ class _RadarPainter extends CustomPainter {
   final Color color;
   final int pulseCount;
 
-  _RadarPainter({required this.progress, required this.color, required this.pulseCount});
+  _RadarPainter(
+      {required this.progress, required this.color, required this.pulseCount});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -142,7 +146,8 @@ class _RadarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RadarPainter oldDelegate) => oldDelegate.progress != progress;
+  bool shouldRepaint(_RadarPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 /// A shield icon with rotating border for active scan states
@@ -154,13 +159,16 @@ class DSShieldLoader extends StatefulWidget {
   State<DSShieldLoader> createState() => _DSShieldLoaderState();
 }
 
-class _DSShieldLoaderState extends State<DSShieldLoader> with SingleTickerProviderStateMixin {
+class _DSShieldLoaderState extends State<DSShieldLoader>
+    with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
 
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat();
+    _ctrl =
+        AnimationController(vsync: this, duration: const Duration(seconds: 2))
+          ..repeat();
   }
 
   @override

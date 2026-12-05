@@ -37,6 +37,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           .firstWhere((item) => item.id == widget.communityId);
 
   void _refresh() {
+    if (!mounted) return;
     setState(() {
       _community = _loadCommunity();
       _posts = _repository.getCommunityFeed(widget.communityId, sort: _sort);

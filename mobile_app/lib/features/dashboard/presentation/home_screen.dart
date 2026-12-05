@@ -39,6 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
       _repository.getCommunities();
 
   Future<void> _refresh() async {
+    if (!mounted) return;
     final nextFeed = _loadFeed();
     final nextCommunities = _loadCommunities();
     setState(() {
@@ -117,29 +118,64 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         backgroundColor: background,
         titleSpacing: 20,
-        title: RichText(
-          text: TextSpan(children: [
-            TextSpan(
-                text: 'Deep',
-                style: TextStyle(
-                    color: textPrimary,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.6)),
-            TextSpan(
-                text: 'Shield',
-                style: TextStyle(
-                    color: accent,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.6)),
-          ]),
+        title: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                gradient: isDark
+                    ? AppColors.primaryGradientDark
+                    : AppColors.primaryGradientLight,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(Icons.shield_rounded,
+                  color: Colors.white, size: 19),
+            ),
+            const SizedBox(width: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RichText(
+                  text: TextSpan(children: [
+                    TextSpan(
+                        text: 'Deep',
+                        style: TextStyle(
+                            color: textPrimary,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.6)),
+                    TextSpan(
+                        text: 'Shield',
+                        style: TextStyle(
+                            color: accent,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.6)),
+                  ]),
+                ),
+                Text('MEDIA TRUST COMMUNITY',
+                    style: TextStyle(
+                      color: textSecondary,
+                      fontSize: 8,
+                      letterSpacing: 1.15,
+                      fontWeight: FontWeight.w700,
+                    )),
+              ],
+            ),
+          ],
         ),
         actions: [
-          IconButton(
-              tooltip: 'Notifications',
-              onPressed: () => context.push(AppRoutes.notifications),
-              icon: Icon(Icons.notifications_none_rounded, color: textPrimary)),
+          IconButton.filledTonal(
+            tooltip: 'Notifications',
+            onPressed: () => context.push(AppRoutes.notifications),
+            icon: const Icon(Icons.notifications_none_rounded),
+            style: IconButton.styleFrom(
+              backgroundColor: accent.withValues(alpha: 0.09),
+              foregroundColor: accent,
+            ),
+          ),
           const SizedBox(width: 8),
         ],
       ),
@@ -352,81 +388,127 @@ class _WelcomeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final glow = isDark ? AppColors.secondary : const Color(0xFF7FE4DA);
     return DSCard(
-      padding: const EdgeInsets.all(18),
-      borderRadius: 22,
+      padding: const EdgeInsets.all(20),
+      borderRadius: 26,
+      hasShadow: true,
       gradient: LinearGradient(
-        colors: [accent, const Color(0xFF1747B8)],
+        colors: isDark
+            ? const [Color(0xFF14294A), Color(0xFF0C3746)]
+            : const [Color(0xFF314CC5), Color(0xFF257F9C)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),
-      customBorder: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      customBorder: Border.all(color: Colors.white.withValues(alpha: 0.13)),
+      child: Stack(
         children: [
-          Row(children: [
-            const Icon(Icons.shield_moon_outlined,
-                size: 17, color: Colors.white70),
-            const SizedBox(width: 7),
-            Text(
-              'YOUR SPACE FOR SMARTER SHARING',
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.8),
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8,
+          Positioned(
+            right: -28,
+            top: -42,
+            child: Container(
+              width: 178,
+              height: 178,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.09), width: 1.2),
               ),
-            ),
-          ]),
-          const SizedBox(height: 11),
-          const Text(
-            'Pause. Check. Share.',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 22,
-              height: 1.15,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.45,
             ),
           ),
-          const SizedBox(height: 6),
-          Text(
-            'Explore media safety, learn together, and add your voice.',
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.86),
-              fontSize: 13,
-              height: 1.4,
+          Positioned(
+            right: -5,
+            top: -19,
+            child: Container(
+              width: 132,
+              height: 132,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border:
+                    Border.all(color: glow.withValues(alpha: 0.18), width: 1.2),
+              ),
+              child: Icon(Icons.shield_moon_rounded,
+                  color: Colors.white.withValues(alpha: 0.08), size: 74),
             ),
           ),
-          const SizedBox(height: 15),
-          Row(children: [
-            FilledButton.icon(
-              onPressed: onScan,
-              icon: const Icon(Icons.document_scanner_outlined, size: 17),
-              label: const Text('Scan media'),
-              style: FilledButton.styleFrom(
-                foregroundColor: const Color(0xFF1747B8),
-                backgroundColor: Colors.white,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                textStyle:
-                    const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.11),
+                  borderRadius: BorderRadius.circular(30),
+                  border:
+                      Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.radar_rounded, color: glow, size: 14),
+                  const SizedBox(width: 6),
+                  const Text('A MORE THOUGHTFUL FEED',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1,
+                      )),
+                ]),
               ),
-            ),
-            const SizedBox(width: 9),
-            TextButton.icon(
-              onPressed: onExplore,
-              icon: const Icon(Icons.groups_2_outlined, size: 17),
-              label: const Text('Explore'),
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                textStyle:
-                    const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+              const SizedBox(height: 17),
+              const Text(
+                'Pause before\nyou pass it on.',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  height: 1.05,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.9,
+                ),
               ),
-            ),
-          ]),
+              const SizedBox(height: 9),
+              Text(
+                'Check a signal, learn what to look for, and share with care.',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.8),
+                  fontSize: 13,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 19),
+              Wrap(
+                spacing: 9,
+                runSpacing: 8,
+                children: [
+                  FilledButton.icon(
+                    onPressed: onScan,
+                    icon:
+                        const Icon(Icons.center_focus_strong_rounded, size: 17),
+                    label: const Text('Check media'),
+                    style: FilledButton.styleFrom(
+                      foregroundColor: const Color(0xFF223D8B),
+                      backgroundColor: Colors.white,
+                      minimumSize: const Size(0, 45),
+                      padding: const EdgeInsets.symmetric(horizontal: 15),
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: onExplore,
+                    icon: const Icon(Icons.explore_outlined, size: 17),
+                    label: const Text('Explore'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.35)),
+                      minimumSize: const Size(0, 45),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -539,7 +621,7 @@ class _CommunityStrip extends StatelessWidget {
           );
         }
         return SizedBox(
-          height: 105,
+          height: 102,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: items.length,
@@ -547,48 +629,59 @@ class _CommunityStrip extends StatelessWidget {
             itemBuilder: (context, index) {
               final community = items[index];
               return SizedBox(
-                width: 76,
-                child: Semantics(
-                  button: true,
-                  label: 'Open ${community.name} community',
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(18),
-                    onTap: () => onSelected(community),
-                    child: Column(children: [
-                      Container(
-                        width: 58,
-                        height: 58,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            colors: [
-                              accent.withValues(alpha: 0.16),
-                              accent.withValues(alpha: 0.06),
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
+                width: 148,
+                child: DSCard(
+                  onTap: () => onSelected(community),
+                  padding: const EdgeInsets.all(11),
+                  borderRadius: 19,
+                  hasShadow: false,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: 0.11),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(_iconFor(community.name),
+                                color: accent, size: 18),
                           ),
-                          border: Border.all(
-                              color: accent.withValues(alpha: 0.25),
-                              width: 1.2),
-                        ),
-                        child: Icon(_iconFor(community.name),
-                            color: accent, size: 25),
+                          const Spacer(),
+                          if (community.joined)
+                            const Icon(Icons.check_circle_rounded,
+                                color: AppColors.successLight, size: 17),
+                        ],
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        community.name,
-                        maxLines: 2,
-                        textAlign: TextAlign.center,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurface,
-                          fontSize: 10,
-                          height: 1.1,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            community.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurface,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${community.membersCount} members',
+                            style: TextStyle(
+                              color: secondary,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
                       ),
-                    ]),
+                    ],
                   ),
                 ),
               );

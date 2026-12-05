@@ -1,350 +1,283 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+
 import 'app_colors.dart';
 import 'text_styles.dart';
 
-/// DeepShield Material 3 Theme Configuration
-class AppTheme {
+/// Material 3 theme shared by the complete mobile experience.
+abstract class AppTheme {
   AppTheme._();
 
-  // ── Color Scheme — Dark ─────────────────────────────────────────
-  static ColorScheme get _darkColorScheme => const ColorScheme.dark(
-        brightness: Brightness.dark,
-        primary: AppColors.primary,
-        onPrimary: Color(0xFF030509),
-        primaryContainer: AppColors.primaryContainer,
-        onPrimaryContainer: AppColors.primary,
-        secondary: AppColors.secondary,
-        onSecondary: Colors.white,
-        secondaryContainer: AppColors.secondaryContainer,
-        onSecondaryContainer: AppColors.secondary,
-        error: AppColors.danger,
-        onError: Colors.white,
-        errorContainer: AppColors.dangerContainer,
-        onErrorContainer: AppColors.danger,
-        surface: AppColors.surfaceDark,
-        onSurface: AppColors.textPrimaryDark,
-        onSurfaceVariant: AppColors.textSecondaryDark,
-        outline: AppColors.cardBorderDark,
-        outlineVariant: AppColors.dividerDark,
-        inverseSurface: AppColors.textPrimaryDark,
-        onInverseSurface: AppColors.surfaceDark,
-        surfaceContainerHighest: AppColors.cardDark,
-        surfaceContainerHigh: AppColors.cardDark,
-        surfaceContainer: AppColors.surfaceDark,
-        surfaceContainerLow: AppColors.backgroundDark,
-        surfaceContainerLowest: AppColors.backgroundDark,
-      );
+  static const _radius = 18.0;
 
-  // ── Color Scheme — Light ────────────────────────────────────────
-  static ColorScheme get _lightColorScheme => const ColorScheme.light(
-        brightness: Brightness.light,
-        primary: AppColors.primaryLight,
-        onPrimary: Colors.white,
-        primaryContainer: AppColors.primaryContainerLight,
-        onPrimaryContainer: AppColors.primaryLight,
-        secondary: AppColors.secondary,
-        onSecondary: Colors.white,
-        error: AppColors.danger,
-        onError: Colors.white,
-        surface: AppColors.surfaceLight,
-        onSurface: AppColors.textPrimaryLight,
-        onSurfaceVariant: AppColors.textSecondaryLight,
-        outline: AppColors.cardBorderLight,
-        outlineVariant: AppColors.dividerLight,
-        surfaceContainerHighest: AppColors.cardLight,
-        surfaceContainer: AppColors.cardLight,
-        surfaceContainerLow: AppColors.backgroundLight,
-        surfaceContainerLowest: AppColors.backgroundLight,
-      );
+  static ColorScheme _scheme(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    return ColorScheme(
+      brightness: brightness,
+      primary: isDark ? AppColors.primary : AppColors.primaryLight,
+      onPrimary: isDark ? AppColors.backgroundDark : Colors.white,
+      primaryContainer:
+          isDark ? AppColors.primaryContainer : AppColors.primaryContainerLight,
+      onPrimaryContainer: isDark ? AppColors.primary : AppColors.primaryLight,
+      secondary: AppColors.secondary,
+      onSecondary: AppColors.backgroundDark,
+      secondaryContainer: AppColors.secondaryContainer,
+      onSecondaryContainer: AppColors.secondary,
+      tertiary: isDark ? const Color(0xFFFFC56B) : const Color(0xFFB96A12),
+      onTertiary: isDark ? AppColors.backgroundDark : Colors.white,
+      error: isDark ? AppColors.danger : AppColors.dangerLight,
+      onError: Colors.white,
+      errorContainer:
+          isDark ? AppColors.dangerContainer : AppColors.dangerContainerLight,
+      onErrorContainer: isDark ? AppColors.danger : AppColors.dangerLight,
+      surface: isDark ? AppColors.surfaceDark : AppColors.surfaceLight,
+      onSurface:
+          isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+      onSurfaceVariant:
+          isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight,
+      outline: isDark ? AppColors.cardBorderDark : AppColors.cardBorderLight,
+      outlineVariant: isDark ? AppColors.dividerDark : AppColors.dividerLight,
+      shadow: Colors.black,
+      scrim: Colors.black,
+      inverseSurface:
+          isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight,
+      onInverseSurface:
+          isDark ? AppColors.backgroundDark : AppColors.surfaceLight,
+      inversePrimary: isDark ? AppColors.primaryLight : AppColors.primary,
+      surfaceTint: isDark ? AppColors.primary : AppColors.primaryLight,
+      surfaceContainerLowest:
+          isDark ? AppColors.backgroundDark : AppColors.backgroundLight,
+      surfaceContainerLow:
+          isDark ? AppColors.surfaceDark : AppColors.backgroundLight,
+      surfaceContainer: isDark ? AppColors.cardDark : const Color(0xFFF8FAFD),
+      surfaceContainerHigh:
+          isDark ? const Color(0xFF14243A) : const Color(0xFFF1F5FA),
+      surfaceContainerHighest:
+          isDark ? const Color(0xFF192A42) : const Color(0xFFEAF0F7),
+    );
+  }
 
-  // ── Dark Theme ──────────────────────────────────────────────────
-  static ThemeData get dark => ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        colorScheme: _darkColorScheme,
-        scaffoldBackgroundColor: AppColors.backgroundDark,
-        textTheme: AppTextStyles.textTheme(Brightness.dark),
-        iconTheme: const IconThemeData(color: AppColors.textSecondaryDark),
-        dividerTheme: const DividerThemeData(
-          color: AppColors.dividerDark,
-          thickness: 1,
+  static ThemeData _build(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    final foreground =
+        isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
+    final secondary =
+        isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
+    final surface = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
+    final card = isDark ? AppColors.cardDark : AppColors.cardLight;
+    final border =
+        isDark ? AppColors.cardBorderDark : AppColors.cardBorderLight;
+    final accent = isDark ? AppColors.primary : AppColors.primaryLight;
+    final scheme = _scheme(brightness);
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      colorScheme: scheme,
+      scaffoldBackgroundColor:
+          isDark ? AppColors.backgroundDark : AppColors.backgroundLight,
+      textTheme: AppTextStyles.textTheme(brightness),
+      iconTheme: IconThemeData(color: secondary),
+      visualDensity: VisualDensity.standard,
+      dividerTheme: DividerThemeData(
+        color: isDark ? AppColors.dividerDark : AppColors.dividerLight,
+        thickness: 1,
+        space: 1,
+      ),
+      appBarTheme: AppBarTheme(
+        backgroundColor: Colors.transparent,
+        foregroundColor: foreground,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        toolbarHeight: 64,
+        titleTextStyle:
+            AppTextStyles.textTheme(brightness).titleLarge?.copyWith(
+                  color: foreground,
+                  fontWeight: FontWeight.w700,
+                ),
+        iconTheme: IconThemeData(color: foreground),
+      ),
+      cardTheme: CardThemeData(
+        color: card,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(color: border.withValues(alpha: 0.82)),
         ),
-        appBarTheme: AppBarTheme(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          centerTitle: false,
-          titleTextStyle: AppTextStyles.textTheme(Brightness.dark).titleLarge?.copyWith(
-                color: AppColors.textPrimaryDark,
-                fontWeight: FontWeight.w600,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: isDark ? AppColors.cardDark : const Color(0xFFF8FAFD),
+        hintStyle: TextStyle(color: secondary.withValues(alpha: 0.78)),
+        labelStyle: TextStyle(color: secondary),
+        prefixIconColor: secondary,
+        suffixIconColor: secondary,
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(_radius),
+          borderSide: BorderSide(color: border),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(_radius),
+          borderSide: BorderSide(color: border),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(_radius),
+          borderSide: BorderSide(color: accent, width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(_radius),
+          borderSide: BorderSide(color: scheme.error),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(_radius),
+          borderSide: BorderSide(color: scheme.error, width: 1.5),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: accent,
+          foregroundColor: isDark ? AppColors.backgroundDark : Colors.white,
+          disabledBackgroundColor: accent.withValues(alpha: 0.35),
+          disabledForegroundColor: Colors.white70,
+          minimumSize: const Size(48, 50),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          textStyle: AppTextStyles.textTheme(brightness).labelLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0,
               ),
-          iconTheme: const IconThemeData(color: AppColors.textPrimaryDark),
         ),
-        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-          backgroundColor: Colors.transparent,
-          selectedItemColor: AppColors.primary,
-          unselectedItemColor: AppColors.textTertiaryDark,
-          type: BottomNavigationBarType.fixed,
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: accent,
+          foregroundColor: isDark ? AppColors.backgroundDark : Colors.white,
           elevation: 0,
-        ),
-        cardTheme: CardThemeData(
-          color: AppColors.cardDark,
-          elevation: 0,
+          minimumSize: const Size(48, 50),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: AppColors.cardBorderDark, width: 1),
-          ),
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: AppColors.cardDark,
-          border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppColors.cardBorderDark),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppColors.cardBorderDark),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
-          ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppColors.danger),
-          ),
-          focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
-          ),
-          labelStyle: const TextStyle(color: AppColors.textSecondaryDark),
-          hintStyle: const TextStyle(color: AppColors.textTertiaryDark),
-          prefixIconColor: AppColors.textSecondaryDark,
-          suffixIconColor: AppColors.textSecondaryDark,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            foregroundColor: const Color(0xFF030509),
-            elevation: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            textStyle: GoogleFonts.inter(
-              fontWeight: FontWeight.w600,
-              fontSize: 15,
-              letterSpacing: 0.2,
-            ),
           ),
         ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.primary,
-            side: const BorderSide(color: AppColors.primary),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          ),
-        ),
-        textButtonTheme: TextButtonThemeData(
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.primary,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          ),
-        ),
-        chipTheme: ChipThemeData(
-          backgroundColor: AppColors.cardDark,
-          selectedColor: AppColors.primaryContainer,
-          side: const BorderSide(color: AppColors.cardBorderDark),
-          labelStyle: const TextStyle(color: AppColors.textSecondaryDark),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-        switchTheme: SwitchThemeData(
-          thumbColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) return AppColors.primary;
-            return AppColors.textTertiaryDark;
-          }),
-          trackColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) return AppColors.primaryContainer;
-            return AppColors.cardDark;
-          }),
-        ),
-        progressIndicatorTheme: const ProgressIndicatorThemeData(
-          color: AppColors.primary,
-          linearTrackColor: AppColors.cardDark,
-          circularTrackColor: AppColors.cardDark,
-        ),
-        snackBarTheme: SnackBarThemeData(
-          backgroundColor: AppColors.cardDark,
-          contentTextStyle: const TextStyle(color: AppColors.textPrimaryDark),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          behavior: SnackBarBehavior.floating,
-        ),
-        dialogTheme: DialogThemeData(
-          backgroundColor: AppColors.surfaceDark,
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: accent,
+          side: BorderSide(color: accent.withValues(alpha: 0.45)),
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-            side: const BorderSide(color: AppColors.cardBorderDark),
-          ),
-          elevation: 0,
-        ),
-        bottomSheetTheme: const BottomSheetThemeData(
-          backgroundColor: AppColors.surfaceDark,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+            borderRadius: BorderRadius.circular(16),
           ),
         ),
-        listTileTheme: const ListTileThemeData(
-          iconColor: AppColors.textSecondaryDark,
-          textColor: AppColors.textPrimaryDark,
-          tileColor: Colors.transparent,
-          shape: RoundedRectangleBorder(),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: accent,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          textStyle: AppTextStyles.textTheme(brightness).labelLarge,
         ),
-      );
+      ),
+      chipTheme: ChipThemeData(
+        backgroundColor: card,
+        selectedColor: isDark
+            ? AppColors.primaryContainer
+            : AppColors.primaryContainerLight,
+        side: BorderSide(color: border),
+        labelStyle: TextStyle(color: secondary, fontWeight: FontWeight.w600),
+        secondaryLabelStyle: TextStyle(color: foreground),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        backgroundColor: surface,
+        indicatorColor: isDark
+            ? AppColors.primaryContainer
+            : AppColors.primaryContainerLight,
+        elevation: 0,
+        height: 72,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
+              color: states.contains(WidgetState.selected) ? accent : secondary,
+              fontSize: 11,
+              fontWeight: states.contains(WidgetState.selected)
+                  ? FontWeight.w700
+                  : FontWeight.w500,
+            )),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: accent,
+        foregroundColor: isDark ? AppColors.backgroundDark : Colors.white,
+        elevation: 6,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: accent,
+        linearTrackColor: border.withValues(alpha: 0.55),
+        circularTrackColor: border.withValues(alpha: 0.55),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor:
+            isDark ? AppColors.cardDark : AppColors.textPrimaryLight,
+        contentTextStyle: const TextStyle(color: Colors.white),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        behavior: SnackBarBehavior.floating,
+        insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(26),
+          side: BorderSide(color: border),
+        ),
+        elevation: 12,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surface,
+        modalBackgroundColor: surface,
+        showDragHandle: true,
+        dragHandleColor: secondary.withValues(alpha: 0.4),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: secondary,
+        textColor: foreground,
+        tileColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected) ? accent : secondary),
+        trackColor: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? accent.withValues(alpha: 0.28)
+                : secondary.withValues(alpha: 0.16)),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: accent,
+        unselectedLabelColor: secondary,
+        indicatorColor: accent,
+        dividerColor: Colors.transparent,
+        labelStyle: const TextStyle(fontWeight: FontWeight.w700),
+        unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500),
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(
+          foregroundColor: secondary,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        ),
+      ),
+      splashFactory: InkSparkle.splashFactory,
+    );
+  }
 
-  // ── Light Theme ─────────────────────────────────────────────────
-  static ThemeData get light => ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.light,
-        colorScheme: _lightColorScheme,
-        scaffoldBackgroundColor: AppColors.backgroundLight,
-        textTheme: AppTextStyles.textTheme(Brightness.light),
-        iconTheme: const IconThemeData(color: AppColors.textSecondaryLight),
-        dividerTheme: const DividerThemeData(
-          color: AppColors.dividerLight,
-          thickness: 1,
-        ),
-        appBarTheme: AppBarTheme(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          centerTitle: false,
-          titleTextStyle: AppTextStyles.textTheme(Brightness.light).titleLarge?.copyWith(
-                color: AppColors.textPrimaryLight,
-                fontWeight: FontWeight.w600,
-              ),
-          iconTheme: const IconThemeData(color: AppColors.textPrimaryLight),
-        ),
-        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-          backgroundColor: Colors.transparent,
-          selectedItemColor: AppColors.primaryLight,
-          unselectedItemColor: AppColors.textTertiaryLight,
-          type: BottomNavigationBarType.fixed,
-          elevation: 0,
-        ),
-        cardTheme: CardThemeData(
-          color: AppColors.cardLight,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: AppColors.cardBorderLight, width: 1),
-          ),
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: AppColors.cardLight,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppColors.cardBorderLight),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppColors.cardBorderLight),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppColors.primaryLight, width: 1.5),
-          ),
-          errorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppColors.danger),
-          ),
-          focusedErrorBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16),
-            borderSide: const BorderSide(color: AppColors.danger, width: 1.5),
-          ),
-          labelStyle: const TextStyle(color: AppColors.textSecondaryLight),
-          hintStyle: const TextStyle(color: AppColors.textTertiaryLight),
-          prefixIconColor: AppColors.textSecondaryLight,
-          suffixIconColor: AppColors.textSecondaryLight,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primaryLight,
-            foregroundColor: Colors.white,
-            elevation: 0,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            textStyle: GoogleFonts.inter(
-              fontWeight: FontWeight.w600,
-              fontSize: 15,
-              letterSpacing: 0.2,
-            ),
-          ),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.primaryLight,
-            side: const BorderSide(color: AppColors.primaryLight),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          ),
-        ),
-        textButtonTheme: TextButtonThemeData(
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.primaryLight,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          ),
-        ),
-        chipTheme: ChipThemeData(
-          backgroundColor: AppColors.cardLight,
-          selectedColor: AppColors.primaryContainerLight,
-          side: const BorderSide(color: AppColors.cardBorderLight),
-          labelStyle: const TextStyle(color: AppColors.textSecondaryLight),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-        switchTheme: SwitchThemeData(
-          thumbColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) return AppColors.primaryLight;
-            return AppColors.textTertiaryLight;
-          }),
-          trackColor: WidgetStateProperty.resolveWith((states) {
-            if (states.contains(WidgetState.selected)) return AppColors.primaryContainerLight;
-            return AppColors.cardLight;
-          }),
-        ),
-        progressIndicatorTheme: const ProgressIndicatorThemeData(
-          color: AppColors.primaryLight,
-          linearTrackColor: AppColors.cardLight,
-          circularTrackColor: AppColors.cardLight,
-        ),
-        snackBarTheme: SnackBarThemeData(
-          backgroundColor: AppColors.cardLight,
-          contentTextStyle: const TextStyle(color: AppColors.textPrimaryLight),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          behavior: SnackBarBehavior.floating,
-        ),
-        dialogTheme: DialogThemeData(
-          backgroundColor: AppColors.surfaceLight,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-            side: const BorderSide(color: AppColors.cardBorderLight),
-          ),
-          elevation: 0,
-        ),
-        bottomSheetTheme: const BottomSheetThemeData(
-          backgroundColor: AppColors.surfaceLight,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-          ),
-        ),
-        listTileTheme: const ListTileThemeData(
-          iconColor: AppColors.textSecondaryLight,
-          textColor: AppColors.textPrimaryLight,
-          tileColor: Colors.transparent,
-          shape: RoundedRectangleBorder(),
-        ),
-      );
+  static ThemeData get light => _build(Brightness.light);
+  static ThemeData get dark => _build(Brightness.dark);
 }

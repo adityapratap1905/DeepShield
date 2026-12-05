@@ -241,8 +241,6 @@ class _ProfileBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textPrimary =
-        isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
     final textSecondary =
         isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
     final primary = isDark ? AppColors.primary : AppColors.primaryLight;
@@ -255,79 +253,131 @@ class _ProfileBody extends StatelessWidget {
       sliver: SliverList(
         delegate: SliverChildListDelegate([
           // ── Avatar + Info ──────────────────────────────────────
-          Row(
-            children: [
-              Stack(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: primary, width: 2),
-                    ),
-                    child: AuthenticatedAvatar(
-                      name: user.name,
-                      imageUrl: user.avatarUrl,
-                      radius: 38,
-                      backgroundColor: primary.withValues(alpha: 0.1),
-                      foregroundColor: primary,
-                    ),
-                  ),
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: Material(
-                      color: primary,
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: onChangeAvatar,
-                        child: const Padding(
-                          padding: EdgeInsets.all(6),
-                          child: Icon(Icons.camera_alt_rounded,
-                              color: Colors.white, size: 14),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ).animate().scale(duration: 400.ms),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          DSCard(
+            padding: const EdgeInsets.all(19),
+            borderRadius: 26,
+            gradient: LinearGradient(
+              colors: isDark
+                  ? const [Color(0xFF172A4B), Color(0xFF0E3C46)]
+                  : const [Color(0xFF3A56D4), Color(0xFF268698)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            customBorder:
+                Border.all(color: Colors.white.withValues(alpha: 0.14)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Text(user.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                            color: textPrimary,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 4),
-                    Text(user.email,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: textSecondary, fontSize: 12)),
-                    if (user.bio?.isNotEmpty == true) ...[
-                      const SizedBox(height: 6),
-                      Text(user.bio!,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              color: textSecondary,
-                              fontSize: 12,
-                              height: 1.35)),
-                    ],
+                    Stack(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.75),
+                                width: 1.5),
+                          ),
+                          child: AuthenticatedAvatar(
+                            name: user.name,
+                            imageUrl: user.avatarUrl,
+                            radius: 34,
+                            backgroundColor:
+                                Colors.white.withValues(alpha: 0.2),
+                            foregroundColor: Colors.white,
+                          ),
+                        ),
+                        Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: Material(
+                            color: Colors.white,
+                            shape: const CircleBorder(),
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: onChangeAvatar,
+                              child: Padding(
+                                padding: const EdgeInsets.all(6),
+                                child: Icon(Icons.camera_alt_rounded,
+                                    color: primary, size: 13),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ).animate().scale(duration: 400.ms),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.14)),
+                      ),
+                      child:
+                          const Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.verified_user_outlined,
+                            color: Colors.white, size: 13),
+                        SizedBox(width: 6),
+                        Text('MEMBER',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.8,
+                            )),
+                      ]),
+                    ),
                   ],
                 ),
-              ),
-            ],
-          ),
+                const SizedBox(height: 16),
+                Text(user.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 23,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5)),
+                const SizedBox(height: 3),
+                Text(user.email,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.76),
+                        fontSize: 12)),
+                if (user.bio?.isNotEmpty == true) ...[
+                  const SizedBox(height: 9),
+                  Text(user.bio!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.88),
+                          fontSize: 12,
+                          height: 1.4)),
+                ],
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: onEditProfile,
+                  icon: const Icon(Icons.edit_outlined, size: 17),
+                  label: const Text('Edit profile'),
+                  style: FilledButton.styleFrom(
+                    foregroundColor: primary,
+                    backgroundColor: Colors.white,
+                    minimumSize: const Size(0, 42),
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                  ),
+                ),
+              ],
+            ),
+          ).animate().fadeIn(duration: 250.ms).slideY(begin: 0.04, end: 0),
+          const SizedBox(height: 14),
 
-          const SizedBox(height: 22),
-
-          // ── Stats row ──────────────────────────────────────────
+          // Stats row
           Row(
             children: [
               Expanded(
@@ -350,21 +400,6 @@ class _ProfileBody extends StatelessWidget {
             ],
           ).animate().fadeIn(delay: 350.ms),
           const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: onEditProfile,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: textPrimary,
-              side: BorderSide(
-                  color: isDark
-                      ? AppColors.cardBorderDark
-                      : AppColors.cardBorderLight),
-              minimumSize: const Size.fromHeight(44),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(13)),
-            ),
-            child: const Text('Edit Profile'),
-          ),
-          const SizedBox(height: 10),
           Center(
             child: Text(
               'Scans saved on this device: ${user.totalScans} (${user.photoScans} photos, ${user.videoScans} videos)',
@@ -443,23 +478,29 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(value,
-            style: TextStyle(
-                color: isDark
-                    ? AppColors.textPrimaryDark
-                    : AppColors.textPrimaryLight,
-                fontSize: 19,
-                fontWeight: FontWeight.w700)),
-        const SizedBox(height: 3),
-        Text(label,
-            style: TextStyle(
-                color: isDark
-                    ? AppColors.textSecondaryDark
-                    : AppColors.textSecondaryLight,
-                fontSize: 11)),
-      ],
+    return DSCard(
+      hasShadow: false,
+      borderRadius: 18,
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 5),
+      child: Column(
+        children: [
+          Text(value,
+              style: TextStyle(
+                  color: isDark
+                      ? AppColors.textPrimaryDark
+                      : AppColors.textPrimaryLight,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800)),
+          const SizedBox(height: 3),
+          Text(label,
+              style: TextStyle(
+                  color: isDark
+                      ? AppColors.textSecondaryDark
+                      : AppColors.textSecondaryLight,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600)),
+        ],
+      ),
     );
   }
 }

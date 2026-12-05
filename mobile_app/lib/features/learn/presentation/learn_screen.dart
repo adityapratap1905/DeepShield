@@ -68,9 +68,64 @@ class _LearnScreenState extends State<LearnScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 120),
           children: [
-            Text('Clear, practical guides for navigating digital media.',
-                style: TextStyle(color: textSecondary, height: 1.45)),
-            const SizedBox(height: 18),
+            DSCard(
+              padding: const EdgeInsets.all(18),
+              borderRadius: 24,
+              gradient: LinearGradient(
+                colors: isDark
+                    ? const [Color(0xFF182B4A), Color(0xFF123C43)]
+                    : const [Color(0xFF304FC9), Color(0xFF277C92)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              customBorder:
+                  Border.all(color: Colors.white.withValues(alpha: 0.14)),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.13),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(Icons.auto_stories_rounded,
+                        color: Colors.white, size: 23),
+                  ),
+                  const SizedBox(width: 13),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('LEARN THE SIGNALS',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.75),
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.1,
+                            )),
+                        const SizedBox(height: 4),
+                        const Text('Stay curious.\nShare responsibly.',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              height: 1.1,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.4,
+                            )),
+                        const SizedBox(height: 5),
+                        Text('Clear guides for a complicated media world.',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.82),
+                              fontSize: 11,
+                            )),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 15),
             TextField(
               controller: _searchController,
               onChanged: (value) => setState(() => _query = value),

@@ -29,7 +29,7 @@ class DSCard extends StatelessWidget {
     this.hasGlow = false,
     this.glowColor,
     this.backgroundColor,
-    this.borderRadius = 20,
+    this.borderRadius = 22,
     this.height,
     this.width,
     this.onTap,
@@ -73,10 +73,10 @@ class DSCard extends StatelessWidget {
                 if (hasShadow)
                   BoxShadow(
                     color: isDark
-                        ? Colors.black.withValues(alpha: 0.4)
-                        : AppColors.secondary.withValues(alpha: 0.05),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
+                        ? Colors.black.withValues(alpha: 0.22)
+                        : const Color(0xFF213653).withValues(alpha: 0.055),
+                    blurRadius: 24,
+                    offset: const Offset(0, 8),
                   ),
                 if (hasGlow)
                   BoxShadow(
@@ -109,9 +109,13 @@ class DSCard extends StatelessWidget {
     );
 
     if (onTap != null) {
-      card = GestureDetector(
-        onTap: onTap,
-        child: card,
+      card = Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(borderRadius),
+          child: card,
+        ),
       );
     }
 

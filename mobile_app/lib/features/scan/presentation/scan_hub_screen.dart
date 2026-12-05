@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/ds_card.dart';
 import '../../../routes/app_router.dart';
 
 /// Scan entry screen for image and video analysis.
@@ -96,6 +97,65 @@ class _ScanHubScreenState extends State<ScanHubScreen> {
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(18, 14, 18, 120),
           children: [
+            DSCard(
+              padding: const EdgeInsets.all(18),
+              borderRadius: 24,
+              gradient: LinearGradient(
+                colors: isDark
+                    ? const [Color(0xFF172A4B), Color(0xFF103B48)]
+                    : const [Color(0xFF304FC9), Color(0xFF25849A)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              customBorder:
+                  Border.all(color: Colors.white.withValues(alpha: 0.15)),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.13),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: const Icon(Icons.radar_rounded,
+                        color: Colors.white, size: 24),
+                  ),
+                  const SizedBox(width: 13),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('MEDIA SIGNALS',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.75),
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.1,
+                            )),
+                        const SizedBox(height: 4),
+                        const Text('Take a closer look.',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 21,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.45,
+                            )),
+                        const SizedBox(height: 3),
+                        Text(
+                            'Automated signals can guide review, not prove authenticity.',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.82),
+                              fontSize: 11,
+                              height: 1.35,
+                            )),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
             SegmentedButton<bool>(
               showSelectedIcon: false,
               segments: const [

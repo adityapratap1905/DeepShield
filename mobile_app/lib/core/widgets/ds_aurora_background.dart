@@ -43,14 +43,7 @@ class _DSAuroraBackgroundState extends State<DSAuroraBackground>
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    if (!isDark) {
-      return ColoredBox(
-        color: AppColors.backgroundLight,
-        child: widget.child,
-      );
-    }
-
-    return Container(
+    return ColoredBox(
       color: isDark ? AppColors.backgroundDark : AppColors.backgroundLight,
       child: Stack(
         children: [
@@ -99,12 +92,12 @@ class _AmbientPainter extends CustomPainter {
     final double h = size.height;
     final double t = progress * 2 * math.pi;
     final double opacity =
-        subtle ? (isDark ? 0.15 : 0.4) : (isDark ? 0.25 : 0.6);
+        subtle ? (isDark ? 0.12 : 0.14) : (isDark ? 0.22 : 0.26);
 
     // Orbital Minimal (Dark) or Horizon Wave (Light)
-    final color1 = isDark ? const Color(0xFF00E5FF) : const Color(0xFF00B8D4);
-    final color2 = isDark ? const Color(0xFF2962FF) : const Color(0xFF1565C0);
-    final color3 = isDark ? const Color(0xFF00B8D4) : const Color(0xFF4DD0E1);
+    final color1 = isDark ? AppColors.secondary : const Color(0xFF45BDB2);
+    final color2 = isDark ? AppColors.primary : AppColors.primaryLight;
+    final color3 = isDark ? const Color(0xFF3D7895) : const Color(0xFF8CA7F5);
 
     // Top Right Orb
     final orb1Center = Offset(
